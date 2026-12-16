@@ -1,0 +1,7 @@
+build*/
+*.db
+*.db-journal
+.vscode/
+.idea/
+.DS_Store
+CMakeUserPresets.json
