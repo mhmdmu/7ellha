@@ -1,0 +1,10 @@
+# Keep line endings stable across Windows/Linux/macOS checkouts.
+* text=auto
+*.pdf binary
+*.zip binary
+# Vendored code must stay byte-identical to upstream: never let Git touch its line endings.
+third_party/** -text
+*.png binary
+# Shell scripts must stay LF (bash), batch files CRLF (cmd.exe), whatever core.autocrlf says.
+*.sh text eol=lf
+*.cmd text eol=crlf
