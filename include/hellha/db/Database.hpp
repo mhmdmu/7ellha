@@ -1,17 +1,18 @@
 #pragma once
 // Thin RAII wrapper over SQLite. Persistence boundary only: services and repositories build on it.
-// NOTE: DbError is thrown at this boundary; the error convention above it (e.g. Result<T>) is
-// decided in the interface-headers PR.
+// DbError is thrown at this boundary. It is a StorageError (core/Result.hpp): repositories let it
+// propagate and the service that called them turns it into ErrorCode::Internal.
 #include <functional>
-#include <stdexcept>
 #include <string>
+
+#include "hellha/core/Result.hpp"
 
 struct sqlite3;
 
 namespace hellha::db {
 
-struct DbError : std::runtime_error {
-  using std::runtime_error::runtime_error;
+struct DbError : StorageError {
+  using StorageError::StorageError;
 };
 
 class Database {

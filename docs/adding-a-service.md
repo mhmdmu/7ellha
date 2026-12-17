@@ -1,48 +1,49 @@
 # Adding a service (one page)
 
-Example: `CommentService::addComment` (FR-14, BR-08, BR-10, BR-11, BR-12). Follow the same steps for any feature.
+The contracts (headers) already exist: `include/hellha/{core,domain,repo,service}/`. You implement a method, you do not invent its signature. Example: `CommentService::add` (FR-14, BR-08, BR-10, BR-11, BR-12).
 
-> `Result<T>`, `Actor` and the repository interfaces below come from the interface PR. Until it merges, treat
-> their exact names as placeholders; the steps do not change.
+## 1. Find your method
 
-## 1. Declare it: `include/hellha/service/CommentService.hpp`
+It is already declared, with its rules in the comment: `include/hellha/service/CommentService.hpp`
 
 ```cpp
-#pragma once
-#include "hellha/core/Result.hpp"
-#include "hellha/domain/Comment.hpp"
-
-namespace hellha::service {
-
-class CommentService {
- public:
-  CommentService(db::Database& db, repo::ITicketRepository& tickets, repo::ICommentRepository& comments);
-
-  // BR-08/10/11: employee own, agent assigned, admin any; never Closed. BR-12: non-blank text.
-  Result<domain::Comment> addComment(const Actor& actor, long long ticketId, const std::string& text);
-};
-
-}  // namespace hellha::service
+Result<domain::Comment> add(const Session& session, long long ticketId, const std::string& body);
 ```
 
-A public header change means updating the Class Diagram in the same PR.
+Need a different signature? That is a team decision and a header PR (update the Class Diagram in the same PR).
 
 ## 2. Implement it: `src/service/CommentService.cpp`
 
 Always in this order:
 
-1. **Authenticate:** reject if there is no session (BR-32).
-2. **Load the ticket.** If the actor may not see it, return the same error as not found (FR-07).
-3. **Authorize:** role, ownership, assignment, ticket state.
-4. **Validate input:** trim, non-empty, limits (BR-12, BR-25).
-5. **Write in one transaction:** the mutation and its history row (BR-14), using prepared statements only.
-6. **Return** the result. Never return success before the transaction commits (NFR-03).
+1. **Authenticate:** `auto actor = session.require();` and return its error if not logged in (BR-32).
+2. **Load the ticket and check visibility:** `if (!t || !policy::canView(a, *t))` return `NotFound`, the same error either way (FR-07).
+3. **Authorize:** `policy::canComment(a, *t)` (see `service/TicketPolicy.hpp`; never re-write a permission rule in a service or screen).
+4. **Validate input:** trim, non-empty, limits (BR-12, BR-25) -> `ValidationFailed`.
+5. **Write in one transaction** if a ticket changes: `tx_.run([&]{ mutation; history append; })` (BR-14). Use `clock_.nowUtc()`, never the system clock.
+6. **Return** `Result`. Catch `StorageError` and return `ErrorCode::Internal`. Never throw to the UI, and never report success before the commit (NFR-03).
 
-Business rules live here and nowhere else. Screens only display what you return.
+```cpp
+Result<domain::Comment> CommentService::add(const Session& session, long long ticketId,
+                                            const std::string& body) {
+  auto actor = session.require();
+  if (!actor.ok()) return actor.error();
+  try {
+    auto ticket = tickets_.findById(ticketId);
+    if (!ticket || !policy::canView(actor.value(), *ticket))
+      return makeError(ErrorCode::NotFound, "Ticket not found.");
+    if (!policy::canComment(actor.value(), *ticket))
+      return makeError(ErrorCode::PermissionDenied, "You cannot comment on this ticket.");
+    // ... validate body, then comments_.insert(NewComment{...clock_.nowUtc()}) ...
+  } catch (const StorageError&) {
+    return makeError(ErrorCode::Internal, "Something went wrong. Please try again.");
+  }
+}
+```
 
 ## 3. Register the file
 
-Add `src/service/CommentService.cpp` to the `hellha_core` list in `CMakeLists.txt` (one line).
+Add `src/service/CommentService.cpp` to the `hellha_core` source list in `CMakeLists.txt` (one line).
 
 ## 4. Test it: `tests/test_comment_service.cpp`
 
@@ -50,28 +51,28 @@ Add `src/service/CommentService.cpp` to the `hellha_core` list in `CMakeLists.tx
 #include "TestFramework.hpp"
 // BR-12, FR-14: whitespace-only comment is rejected
 HELLHA_TEST(comment_rejects_whitespace_only) {
-  Database db(":memory:");           // fresh database per test
-  // ... apply schema, run SeedData, build the services ...
-  auto r = comments.addComment(employeeA, 6, "   ");
-  HELLHA_ASSERT(!r.ok());
-  HELLHA_ASSERT(db.scalar_int("SELECT count(*) FROM comments;") == 0);   // nothing saved
+  Database db(":memory:");  // fresh database per test; apply schema, seed, build the services
+  // ...
+  auto r = comments.add(session, 6, "   ");
+  HELLHA_ASSERT(!r.ok() && r.error().code == ErrorCode::ValidationFailed);
+  HELLHA_ASSERT(db.scalar_int("SELECT count(*) FROM comments;") == 0);  // nothing saved
 }
 ```
 
-Add the file to the `hellha_service_tests` list in `CMakeLists.txt`. Write at least one allowed case and one rejected case per rule, each citing its BR/FR ID. Run one test with `scripts/dev.sh test --case comment_rejects_whitespace_only`.
+Add the file to the `hellha_service_tests` list in `CMakeLists.txt`. Write at least one allowed and one rejected case per rule, each citing its BR/FR ID. Run one with `scripts/dev.sh test --case comment_rejects_whitespace_only`. An empty `Session` is how you test the not-logged-in case.
 
 ## 5. Call it from a screen (UI owner)
 
 ```cpp
 bool ok = ui.runForm(form, [&](const FormValues& v) -> std::optional<std::string> {
-  auto r = svc.addComment(me, ticketId, v.at("body"));
-  if (!r.ok()) return r.error().message;   // shown as [ERROR], input kept
+  auto r = svc.add(session, ticketId, v.at("body"));
+  if (!r.ok()) return r.error().message;  // shown as the form error, input kept
   return std::nullopt;
 });
-if (ok) ui.flash(Tone::Success, "Comment added.");   // only after the service committed
+if (ok) ui.flash(Tone::Success, "Comment added.");  // only after the service committed
 ```
 
-See `docs/ui/UI_API_REFERENCE.md` for the toolkit calls.
+See `docs/ui/API_REFERENCE.md` for the toolkit calls.
 
 ## 6. Before you open the PR
 
