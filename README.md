@@ -38,7 +38,8 @@ cmake -S . -B build -DHELLHA_USE_FTXUI=OFF
 
 | Path | Purpose |
 |---|---|
-| `include/hellha/`, `src/` | Domain, services, persistence (`hellha_core`) and the selected UI |
+| `include/hellha/` | Contracts: `core/` (Result, Session, Clock), `domain/`, `repo/` interfaces, `service/` (+ permission policy) |
+| `src/` | Implementations (`hellha_core`) and the selected UI |
 | `src/ui/` | Screens, plus the two backends in `tui/` (FTXUI) and `console/` |
 | `database/schema.sql` | SQLite schema (draft) |
 | `tests/` | `hellha_service_tests` |
