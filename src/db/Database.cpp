@@ -57,12 +57,35 @@ void Database::apply_schema_file(const std::string& path) {
 }
 
 void Database::transaction(const std::function<void()>& fn) {
+  if (!db_) throw DbError("cannot run transaction: no database connection");
+
+  if (sqlite3_get_autocommit(db_) == 0) {
+    const std::string sp = "hellha_sp_" + std::to_string(++txDepth_);
+    exec("SAVEPOINT " + sp + ";");
+    try {
+      fn();
+      exec("RELEASE SAVEPOINT " + sp + ";");
+    } catch (...) {
+      --txDepth_;
+      if (sqlite3_get_autocommit(db_) == 0) {
+        const std::string rollbackSql =
+            "ROLLBACK TO SAVEPOINT " + sp + "; RELEASE SAVEPOINT " + sp + ";";
+        sqlite3_exec(db_, rollbackSql.c_str(), nullptr, nullptr, nullptr);
+      }
+      throw;
+    }
+    --txDepth_;
+    return;
+  }
+
   exec("BEGIN IMMEDIATE;");
   try {
     fn();
     exec("COMMIT;");
   } catch (...) {
-    sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+    if (sqlite3_get_autocommit(db_) == 0) {
+      sqlite3_exec(db_, "ROLLBACK;", nullptr, nullptr, nullptr);
+    }
     throw;
   }
 }

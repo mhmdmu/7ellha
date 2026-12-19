@@ -1,29 +1,24 @@
 // Application UI entry point, shared by both backends (selected at build time).
-// Placeholder: shows the login form and rejects every attempt until AuthService lands.
-// Replace the submit callback with the real service call; the rest of the screen stays.
-#include <optional>
-#include <string>
+// Builds the toolkit and the composition root, then hands over to the navigation loop.
+#include <iostream>
 
+#include "hellha/app/AppContext.hpp"
+#include "hellha/core/Result.hpp"
+#include "hellha/ui/Navigation.hpp"
 #include "hellha/ui/Toolkit.hpp"
 #include "hellha/ui/Ui.hpp"
 
 namespace hellha::ui {
 
 int run() {
-  auto ui = makeToolkit();
-
-  FormSpec login;
-  login.title = "Log in";
-  login.subtitle = "Skeleton: login is not implemented yet";
-  login.submitLabel = "Log in";
-  login.width = 60;
-  login.fields = {Field::text("email", "Email", 0, true, "name@company.com"),
-                  Field::password("password", "Password")};
-
-  ui->runForm(login, [](const FormValues&) -> std::optional<std::string> {
-    return "Login is not implemented in the skeleton.";
-  });
-  return 0;
+  try {
+    auto ui = makeToolkit();
+    auto app = app::makeAppContext("hellha.db");
+    return runApp(*ui, *app);
+  } catch (const StorageError&) {  // NFR-03: no crash, no SQL text for the user
+    std::cerr << "7ellha could not open its database. Please try again.\n";
+    return 1;
+  }
 }
 
 }  // namespace hellha::ui
