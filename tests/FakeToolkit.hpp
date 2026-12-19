@@ -3,6 +3,7 @@
 // Queue the answers the "user" gives, run the screen, then inspect what it showed.
 #include <deque>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "hellha/ui/Toolkit.hpp"
@@ -25,33 +26,39 @@ class FakeToolkit : public hellha::ui::Toolkit {
   std::vector<hellha::ui::DetailSpec> detailsShown;
   std::vector<hellha::ui::ConfirmSpec> confirmsShown;
   std::vector<std::optional<Banner>>
-      bannersSeen;  // one entry per screen shown (nullopt = no banner)
+      bannersSeen;                        // one entry per screen shown (nullopt = no banner)
+  std::vector<std::string> sessionsSeen;  // setSession label per screen shown ("" = signed out)
 
   std::optional<int> menu(const hellha::ui::MenuSpec& s) override {
     menusShown.push_back(s);
     bannersSeen.push_back(takeBanner());
+    sessionsSeen.push_back(session());
     return pop(menuAnswers, std::optional<int>{});
   }
   std::optional<hellha::ui::FormValues> form(const hellha::ui::FormSpec& s) override {
     formsShown.push_back(s);
     bannersSeen.push_back(takeBanner());
+    sessionsSeen.push_back(session());
     return pop(formAnswers, std::optional<hellha::ui::FormValues>{});
   }
   hellha::ui::TableResult table(const hellha::ui::TableSpec& s) override {
     validateHotkeys(s.hotkeys);
     tablesShown.push_back(s);
     bannersSeen.push_back(takeBanner());
+    sessionsSeen.push_back(session());
     return pop(tableAnswers, hellha::ui::TableResult{});
   }
   hellha::ui::DetailResult detail(const hellha::ui::DetailSpec& s) override {
     validateHotkeys(s.hotkeys);
     detailsShown.push_back(s);
     bannersSeen.push_back(takeBanner());
+    sessionsSeen.push_back(session());
     return pop(detailAnswers, hellha::ui::DetailResult{});
   }
   bool confirm(const hellha::ui::ConfirmSpec& s) override {
     confirmsShown.push_back(s);
     bannersSeen.push_back(takeBanner());
+    sessionsSeen.push_back(session());
     return pop(confirmAnswers, false);
   }
 

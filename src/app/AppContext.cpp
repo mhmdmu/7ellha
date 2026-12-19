@@ -1,0 +1,39 @@
+#include "hellha/app/AppContext.hpp"
+
+#include "Placeholders.hpp"
+#include "hellha/core/Sha256PasswordHasher.hpp"
+#include "hellha/db/SqliteUserRepository.hpp"
+
+namespace hellha::app {
+
+// Swap each placeholder::* for the real class here as its PR lands (see Placeholders.hpp).
+AppContext::AppContext(const std::string& dbPath)
+    : db(dbPath),
+      clock(std::make_unique<placeholder::PlaceholderClock>()),
+      hasher(std::make_unique<Sha256PasswordHasher>()),
+      users(std::make_unique<db::SqliteUserRepository>(db)),
+      tickets(std::make_unique<placeholder::PlaceholderTickets>()),
+      comments(std::make_unique<placeholder::PlaceholderComments>()),
+      history(std::make_unique<placeholder::PlaceholderHistory>()),
+      tx(std::make_unique<placeholder::PlaceholderTx>()),
+      auth(*users, *hasher),
+      userService(*users, *tickets, *hasher, *clock),
+      ticketService(*tickets, *users, *history, *tx, *clock),
+      commentService(*tickets, *comments, *clock),
+      historyService(*tickets, *history),
+      dashboardService(*tickets) {
+  db.apply_schema_file(HELLHA_SCHEMA_PATH);
+  placeholder::seedDemoUsersIfEmpty(*users, *hasher);
+  // Becomes: login = [this](Session& s, const std::string& e, const std::string& p) {
+  //   return auth.login(s, e, p); };   logout = [this](Session& s) { auth.logout(s); };
+  login = [this](Session& s, const std::string& e, const std::string& p) {
+    return placeholder::placeholderLogin(*users, *hasher, s, e, p);
+  };
+  logout = placeholder::placeholderLogout;
+}
+
+std::unique_ptr<AppContext> makeAppContext(const std::string& dbPath) {
+  return std::make_unique<AppContext>(dbPath);
+}
+
+}  // namespace hellha::app

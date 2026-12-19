@@ -42,6 +42,7 @@ add_library(hellha_core STATIC
   src/db/Database.cpp
   src/core/Sha256PasswordHasher.cpp
   src/db/SqliteUserRepository.cpp
+  src/app/AppContext.cpp
 )
 target_include_directories(hellha_core PUBLIC include)
 target_link_libraries(hellha_core PUBLIC sqlite3)
@@ -54,15 +55,20 @@ add_library(hellha_ui_api STATIC src/ui/Toolkit.cpp)
 target_include_directories(hellha_ui_api PUBLIC include)
 target_compile_options(hellha_ui_api PRIVATE ${HELLHA_WARNINGS})
 
+# Screens and navigation: written only against the toolkit API, so tests link them without a backend.
+add_library(hellha_screens STATIC src/ui/screens/Navigation.cpp)
+target_link_libraries(hellha_screens PUBLIC hellha_core hellha_ui_api)
+target_compile_options(hellha_screens PRIVATE ${HELLHA_WARNINGS})
+
 # Exactly one UI implementation per configuration (PRD §14). Add new screens to the shared list.
 set(HELLHA_UI_SOURCES src/ui/App.cpp src/ui/Factory.cpp)
 if(HELLHA_USE_FTXUI)
   add_library(hellha_ui STATIC ${HELLHA_UI_SOURCES} src/ui/tui/FtxuiToolkit.cpp)
-  target_link_libraries(hellha_ui PUBLIC hellha_core hellha_ui_api ftxui::screen ftxui::dom ftxui::component)
+  target_link_libraries(hellha_ui PUBLIC hellha_screens hellha_core hellha_ui_api ftxui::screen ftxui::dom ftxui::component)
   target_compile_definitions(hellha_ui PUBLIC HELLHA_UI_FTXUI=1)
 else()
   add_library(hellha_ui STATIC ${HELLHA_UI_SOURCES} src/ui/console/ConsoleToolkit.cpp)
-  target_link_libraries(hellha_ui PUBLIC hellha_core hellha_ui_api)
+  target_link_libraries(hellha_ui PUBLIC hellha_screens hellha_core hellha_ui_api)
 endif()
 target_include_directories(hellha_ui PRIVATE src/ui)
 target_compile_options(hellha_ui PRIVATE ${HELLHA_WARNINGS})
@@ -85,9 +91,10 @@ target_compile_options(hellha_ui_demo PRIVATE ${HELLHA_WARNINGS})
 # Service-level tests: plain executable, small assert macro, no framework.
 # ConsoleToolkit is compiled into the tests directly so its contract is tested in both build configurations.
 add_executable(hellha_service_tests tests/test_main.cpp tests/test_db.cpp tests/test_ui_toolkit.cpp
-  tests/test_console_toolkit.cpp tests/test_ticket_id.cpp tests/test_contracts.cpp tests/test_ticket_policy.cpp src/ui/console/ConsoleToolkit.cpp tests/test_user_repository.cpp)
+  tests/test_console_toolkit.cpp tests/test_ticket_id.cpp tests/test_contracts.cpp tests/test_ticket_policy.cpp src/ui/console/ConsoleToolkit.cpp tests/test_user_repository.cpp
+  tests/test_navigation.cpp)
 target_include_directories(hellha_service_tests PRIVATE tests src/ui)
-target_link_libraries(hellha_service_tests PRIVATE hellha_core hellha_ui_api)
+target_link_libraries(hellha_service_tests PRIVATE hellha_screens hellha_core hellha_ui_api)
 target_compile_options(hellha_service_tests PRIVATE ${HELLHA_WARNINGS})
 enable_testing()
 add_test(NAME service_tests COMMAND hellha_service_tests)
