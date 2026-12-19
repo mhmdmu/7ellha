@@ -27,8 +27,10 @@ class Database {
   long long scalar_int(const std::string& sql);     // first column of first row as integer
   void apply_schema_file(const std::string& path);  // runs database/schema.sql
 
-  // BEGIN IMMEDIATE ... COMMIT; rolls back and rethrows if fn throws (BR-14: mutation + history
-  // atomic).
+  // Runs fn in a BEGIN IMMEDIATE ... COMMIT transaction, rolling back and rethrowing if fn throws
+  // (BR-14: mutation + history atomic). Nested calls use SQLite SAVEPOINTs: if fn throws and the
+  // outer caller catches it, only the inner savepoint rolls back and the outer transaction can
+  // still commit. Do not catch and swallow failures from required writes (e.g. history inserts).
   void transaction(const std::function<void()>& fn);
 
   sqlite3* handle() { return db_; }
