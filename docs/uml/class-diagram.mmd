@@ -1,0 +1,661 @@
+classDiagram
+ direction TB
+
+ namespace domain {
+  class User {
+    +long long id
+    +string name
+    +string email
+    +Role role
+    +bool active
+    +Timestamp createdAt
+  }
+  class NewUser {
+    +string name
+    +string email
+    +Role role
+    +PasswordHash credentials
+    +Timestamp createdAt
+  }
+  class UserWithCredentials {
+    +User user
+    +PasswordHash credentials
+  }
+  class TicketIdUtilities {
+    <<utility>>
+    +formatTicketId(long long) string
+    +parseTicketId(string, long long&) bool
+    +kTicketPrefix string
+  }
+  class Ticket {
+    +long long id
+    +string title
+    +string description
+    +string category
+    +Priority priority
+    +TicketStatus status
+    +long long creatorId
+    +string creatorName
+    +OptionalLongLong assigneeId
+    +OptionalString assigneeName
+    +Timestamp createdAt
+    +Timestamp updatedAt
+  }
+  class NewTicket {
+    +long long creatorId
+    +string title
+    +string description
+    +string category
+    +Priority priority
+    +Timestamp createdAt
+  }
+  class DashboardCounts {
+    +int open
+    +int inProgress
+    +int resolved
+    +int closed
+    +int criticalNotClosed
+  }
+  class Comment {
+    +long long id
+    +long long ticketId
+    +long long authorId
+    +string authorName
+    +Role authorRole
+    +string body
+    +Timestamp createdAt
+  }
+  class NewComment {
+    +long long ticketId
+    +long long authorId
+    +string body
+    +Timestamp createdAt
+  }
+  class TicketHistory {
+    +long long id
+    +long long ticketId
+    +long long actorId
+    +string actorName
+    +HistoryEvent event
+    +OptionalString oldValue
+    +OptionalString newValue
+    +Timestamp createdAt
+  }
+  class NewTicketHistory {
+    +long long ticketId
+    +long long actorId
+    +HistoryEvent event
+    +OptionalString oldValue
+    +OptionalString newValue
+    +Timestamp createdAt
+  }
+  class Role {
+    <<enumeration>>
+    Employee
+    SupportAgent
+    Administrator
+  }
+  class Priority {
+    <<enumeration>>
+    Low
+    Medium
+    High
+    Critical
+  }
+  class TicketStatus {
+    <<enumeration>>
+    Open
+    InProgress
+    Resolved
+    Closed
+  }
+  class HistoryEvent {
+    <<enumeration>>
+    Created
+    Assigned
+    Reassigned
+    PriorityChanged
+    StatusChanged
+  }
+ }
+
+ namespace core {
+  class Actor {
+    +long long userId
+    +string name
+    +string email
+    +domain::Role role
+  }
+  class Session {
+    -OptionalActor actor_
+    +start(Actor) void
+    +end() void
+    +isAuthenticated() bool
+    +require() ResultOfActor
+  }
+  class Clock {
+    <<interface>>
+    +nowUtc() Timestamp
+  }
+  class FixedClock {
+    -Timestamp now_
+    +FixedClock(Timestamp)
+    +set(Timestamp) void
+    +nowUtc() Timestamp
+  }
+  class PasswordHash {
+    +string salt
+    +string hash
+  }
+  class IPasswordHasher {
+    <<interface>>
+    +create(string) PasswordHash
+    +verify(string, PasswordHash) bool
+  }
+  class Error {
+    +ErrorCode code
+    +string message
+  }
+  class ErrorCode {
+    <<enumeration>>
+    NotAuthenticated
+    InvalidCredentials
+    PermissionDenied
+    NotFound
+    ValidationFailed
+    InvalidState
+    Conflict
+    Internal
+  }
+  class StorageError
+  class ResultOfT {
+    -VariantOfTAndError data_
+    +ok() bool
+    +value() T
+    +error() Error
+  }
+  class ResultOfVoid {
+    -OptionalError error_
+    +ok() bool
+    +error() Error
+  }
+  class ResultOfActor { <<type alias>> }
+  class ResultOfUser { <<type alias>> }
+  class ResultOfTicket { <<type alias>> }
+  class ResultOfComment { <<type alias>> }
+  class ResultOfDashboardCounts { <<type alias>> }
+  class ResultOfVectorUser { <<type alias>> }
+  class ResultOfVectorTicket { <<type alias>> }
+  class ResultOfVectorComment { <<type alias>> }
+  class ResultOfVectorTicketHistory { <<type alias>> }
+ }
+
+ namespace repo {
+  class IUserRepository {
+    <<interface>>
+    +insert(NewUser) User
+    +findById(long long) OptionalUser
+    +findByEmail(string) OptionalUser
+    +findCredentialsByEmail(string) OptionalUserWithCredentials
+    +listAll() VectorUser
+    +setActive(long long, bool) void
+  }
+  class ITicketRepository {
+    <<interface>>
+    +insert(NewTicket) Ticket
+    +findById(long long) OptionalTicket
+    +list(TicketQuery) VectorTicket
+    +updateStatus(long long, TicketStatus, Timestamp) void
+    +updateAssignee(long long, long long, Timestamp) void
+    +updatePriority(long long, Priority, Timestamp) void
+    +countActiveAssignedTo(long long) int
+    +dashboardCounts() DashboardCounts
+  }
+  class ICommentRepository {
+    <<interface>>
+    +insert(NewComment) Comment
+    +listForTicket(long long) VectorComment
+  }
+  class IHistoryRepository {
+    <<interface>>
+    +append(NewTicketHistory) void
+    +listForTicket(long long) VectorTicketHistory
+  }
+  class ITransactionRunner {
+    <<interface>>
+    +run(VoidFunction) void
+  }
+  class TicketQuery {
+    +OptionalLongLong createdBy
+    +OptionalLongLong assignedTo
+    +bool unassignedOnly
+    +OptionalTicketStatus status
+    +OptionalPriority priority
+  }
+ }
+
+ namespace service {
+  class AuthService {
+    -IUserRepository& users_
+    -const IPasswordHasher& hasher_
+    +login(Session&, string, string) ResultOfActor
+    +logout(Session&) void
+  }
+  class UserService {
+    -IUserRepository& users_
+    -ITicketRepository& tickets_
+    -const IPasswordHasher& hasher_
+    -const Clock& clock_
+    +createUser(const Session&, NewUserRequest) ResultOfUser
+    +listUsers(const Session&) ResultOfVectorUser
+    +listActiveAgents(const Session&) ResultOfVectorUser
+    +deactivate(const Session&, long long) ResultOfUser
+    +reactivate(const Session&, long long) ResultOfUser
+  }
+  class TicketService {
+    -ITicketRepository& tickets_
+    -IUserRepository& users_
+    -IHistoryRepository& history_
+    -ITransactionRunner& tx_
+    -const Clock& clock_
+    +create(const Session&, CreateTicketRequest) ResultOfTicket
+    +get(const Session&, long long) ResultOfTicket
+    +list(const Session&, TicketListView, TicketFilter) ResultOfVectorTicket
+    +assign(const Session&, long long, long long) ResultOfTicket
+    +setPriority(const Session&, long long, Priority) ResultOfTicket
+    +changeStatus(const Session&, long long, TicketStatus) ResultOfTicket
+    +findByDisplayId(const Session&, string) ResultOfTicket
+  }
+  class CommentService {
+    -ITicketRepository& tickets_
+    -ICommentRepository& comments_
+    -const Clock& clock_
+    +add(const Session&, long long, string) ResultOfComment
+    +list(const Session&, long long) ResultOfVectorComment
+  }
+  class HistoryService {
+    -ITicketRepository& tickets_
+    -IHistoryRepository& history_
+    +list(const Session&, long long) ResultOfVectorTicketHistory
+  }
+  class DashboardService {
+    -ITicketRepository& tickets_
+    +counts(const Session&) ResultOfDashboardCounts
+  }
+  class CreateTicketRequest {
+    +string title
+    +string description
+    +string category
+    +Priority priority
+  }
+  class TicketFilter {
+    +OptionalTicketStatus status
+    +OptionalPriority priority
+  }
+  class TicketListView {
+    <<enumeration>>
+    Default
+    UnassignedQueue
+  }
+  class TicketPolicyFunctions {
+    <<utility>>
+    +isAssignedTo(Ticket, Actor) bool
+    +isAdmin(Actor) bool
+    +canCreateTicket(Actor) bool
+    +isEmployeeSelectablePriority(Priority) bool
+    +canView(Actor, Ticket) bool
+    +canComment(Actor, Ticket) bool
+    +canAssign(Actor, Ticket) bool
+    +canSetPriority(Actor, Ticket) bool
+    +canChangeStatus(Actor, Ticket, TicketStatus) bool
+    +canManageUsers(Actor) bool
+    +canViewDashboard(Actor) bool
+  }
+  class NewUserRequest {
+    +string name
+    +string email
+    +Role role
+    +string password
+  }
+ }
+
+ namespace db {
+  class Database {
+    -sqlite3* db_
+    +Database(string path)
+    +exec(string) void
+    +scalar_int(string) long long
+    +apply_schema_file(string) void
+    +transaction(VoidFunction) void
+    +handle() sqlite3*
+  }
+  class DbError
+ }
+
+ namespace ui {
+  class ToolkitUtilities {
+    <<utility>>
+    +makeToolkit() UniquePtrToolkit
+    +utf8Length(string) size_t
+    +utf8Truncate(string, size_t) string
+  }
+  class Toolkit {
+    <<abstract>>
+    -string session_
+    -OptionalBanner banner_
+    +menu(MenuSpec) OptionalInt
+    +form(FormSpec) OptionalFormValues
+    +table(TableSpec) TableResult
+    +detail(DetailSpec) DetailResult
+    +confirm(ConfirmSpec) bool
+    +runForm(FormSpec, SubmitFn) bool
+    +pick(string, VectorString) OptionalInt
+    +setSession(string) void
+    +flash(Tone, string) void
+  }
+  class ConsoleToolkit {
+    -istream& in_
+    -ostream& out_
+    +menu(MenuSpec) OptionalInt
+    +form(FormSpec) OptionalFormValues
+    +table(TableSpec) TableResult
+    +detail(DetailSpec) DetailResult
+    +confirm(ConfirmSpec) bool
+  }
+  class FtxuiToolkit {
+    -UniquePtrImpl impl_
+    +enableHeadless(int, int) void
+    +lastFrame() string
+    +menu(MenuSpec) OptionalInt
+    +form(FormSpec) OptionalFormValues
+    +table(TableSpec) TableResult
+    +detail(DetailSpec) DetailResult
+    +confirm(ConfirmSpec) bool
+  }
+  class Tone {
+    <<enumeration>>
+    Success
+    Error
+    Warning
+    Info
+  }
+  class Emphasis {
+    <<enumeration>>
+    Normal
+    Muted
+    Info
+    Good
+    Warn
+    Bad
+  }
+  class FieldKind {
+    <<enumeration>>
+    Text
+    Password
+    Multiline
+    Choice
+  }
+  class MenuSpec {
+    +string title
+    +string subtitle
+    +VectorStat stats
+    +VectorMenuItem items
+    +int selected
+  }
+  class MenuItem {
+    +string label
+    +string hint
+    +bool enabled
+  }
+  class Stat {
+    +string label
+    +string value
+    +Emphasis emphasis
+    +string note
+  }
+  class FormSpec {
+    +string title
+    +string subtitle
+    +VectorField fields
+    +string submitLabel
+    +string error
+    +int width
+  }
+  class Field {
+    +string id
+    +string label
+    +FieldKind kind
+    +string value
+    +string placeholder
+    +size_t maxLen
+    +bool required
+    +bool keepOnError
+    +VectorString choices
+    +text(string, string, size_t, bool, string) Field
+    +password(string, string, bool, string) Field
+    +multiline(string, string, size_t, bool, string) Field
+    +choice(string, string, VectorString, string, bool) Field
+  }
+  class TableSpec {
+    +string title
+    +string subtitle
+    +string filterLine
+    +VectorColumn columns
+    +VectorRow rows
+    +VectorHotkey hotkeys
+    +string emptyMessage
+    +int selected
+  }
+  class TableResult {
+    +TableResultKind kind
+    +int row
+    +char key
+  }
+  class TableResultKind {
+    <<enumeration>>
+    Back
+    Open
+    Key
+  }
+  class DetailSpec {
+    +string title
+    +string subtitle
+    +VectorKeyValue fields
+    +VectorSection sections
+    +VectorHotkey hotkeys
+  }
+  class DetailResult {
+    +DetailResultKind kind
+    +char key
+  }
+  class DetailResultKind {
+    <<enumeration>>
+    Back
+    Key
+  }
+  class ConfirmSpec {
+    +string title
+    +string message
+    +string yesLabel
+    +string noLabel
+    +bool defaultYes
+  }
+  class Hotkey {
+    +char key
+    +string label
+  }
+  class Cell {
+    +string text
+    +Emphasis emphasis
+  }
+  class Column {
+    +string title
+    +int width
+  }
+  class KeyValue {
+    +string key
+    +string value
+    +Emphasis emphasis
+  }
+  class Entry {
+    +string header
+    +string body
+  }
+  class Section {
+    +string title
+    +VectorEntry entries
+    +string emptyMessage
+    +bool showCount
+  }
+  class Banner {
+    +Tone tone
+    +string text
+  }
+  class FormValues {
+    <<type alias>>
+    MapStringString
+  }
+  class Row {
+    <<type alias>>
+    VectorCell
+  }
+ }
+
+ Clock <|.. FixedClock
+ Toolkit <|-- ConsoleToolkit
+ Toolkit <|-- FtxuiToolkit
+ StorageError <|-- DbError
+
+ Session --> Actor : stores optional actor
+ Session ..> ResultOfActor : require() returns
+ ResultOfT --> Error : contains on failure
+ ResultOfVoid --> Error : contains on failure
+ Error --> ErrorCode
+ Actor --> Role
+ User --> Role
+ NewUser --> Role
+ NewUser --> PasswordHash
+ UserWithCredentials --> User
+ UserWithCredentials --> PasswordHash
+ Ticket ..> User : creatorId / assigneeId (IDs only)
+ Comment ..> User : authorId (ID only)
+ TicketHistory ..> User : actorId (ID only)
+ Comment ..> Ticket : ticketId (ID only)
+ TicketHistory ..> Ticket : ticketId (ID only)
+ Ticket --> Priority
+ Ticket --> TicketStatus
+ Comment --> Role
+ TicketHistory --> HistoryEvent
+ TicketQuery --> TicketStatus
+ TicketQuery --> Priority
+
+ AuthService --> IUserRepository : uses
+ AuthService --> IPasswordHasher : uses
+ AuthService --> Session : login/logout
+ AuthService ..> ResultOfActor : returns
+ UserService ..> Session : const Session& parameters
+ UserService ..> ResultOfUser : returns
+ UserService ..> ResultOfVectorUser : returns
+ UserService ..> TicketPolicyFunctions : permission checks
+ UserService --> IUserRepository : uses
+ UserService --> ITicketRepository : uses
+ UserService --> IPasswordHasher : uses
+ UserService --> Clock : uses
+ TicketService ..> Session : const Session& parameters
+ TicketService ..> ResultOfTicket : returns
+ TicketService ..> ResultOfVectorTicket : returns
+ TicketService ..> TicketPolicyFunctions : permission checks
+ TicketService --> ITicketRepository : uses
+ TicketService --> IUserRepository : uses
+ TicketService --> IHistoryRepository : uses
+ TicketService --> ITransactionRunner : uses
+ TicketService --> Clock : uses
+ CommentService ..> Session : const Session& parameters
+ CommentService ..> ResultOfComment : returns
+ CommentService ..> ResultOfVectorComment : returns
+ CommentService ..> TicketPolicyFunctions : permission checks
+ CommentService --> ITicketRepository : uses
+ CommentService --> ICommentRepository : uses
+ CommentService --> Clock : uses
+ HistoryService ..> Session : const Session& parameters
+ HistoryService ..> ResultOfVectorTicketHistory : returns
+ HistoryService ..> TicketPolicyFunctions : permission checks
+ HistoryService --> ITicketRepository : uses
+ HistoryService --> IHistoryRepository : uses
+ DashboardService ..> Session : const Session& parameters
+ DashboardService ..> ResultOfDashboardCounts : returns
+ DashboardService ..> TicketPolicyFunctions : permission checks
+ DashboardService --> ITicketRepository : uses
+
+ IUserRepository ..> User
+ IUserRepository ..> NewUser
+ IUserRepository ..> UserWithCredentials
+ ITicketRepository ..> Ticket
+ ITicketRepository ..> NewTicket
+ ITicketRepository ..> TicketQuery
+ ITicketRepository ..> DashboardCounts
+ ICommentRepository ..> Comment
+ ICommentRepository ..> NewComment
+ IHistoryRepository ..> TicketHistory
+ IHistoryRepository ..> NewTicketHistory
+
+ TableResult --> TableResultKind
+ DetailResult --> DetailResultKind
+ ToolkitUtilities ..> Toolkit
+ Toolkit ..> MenuSpec
+ Toolkit ..> FormSpec
+ Toolkit ..> TableSpec
+ Toolkit ..> DetailSpec
+ Toolkit ..> ConfirmSpec
+ Toolkit ..> FormValues
+ MenuSpec o-- Stat
+ MenuSpec o-- MenuItem
+ FormSpec o-- Field
+ Field --> FieldKind
+ TableSpec o-- Column
+ TableSpec o-- Row
+ TableSpec o-- Hotkey
+ Row o-- Cell
+ Cell --> Emphasis
+ DetailSpec o-- KeyValue
+ DetailSpec o-- Section
+ DetailSpec o-- Hotkey
+ Section o-- Entry
+ KeyValue --> Emphasis
+ Stat --> Emphasis
+ Banner --> Tone
+ TicketPolicyFunctions ..> Actor
+ TicketPolicyFunctions ..> Ticket
+ TicketPolicyFunctions ..> Role
+ TicketPolicyFunctions ..> Priority
+ TicketPolicyFunctions ..> TicketStatus
+
+ NewTicket --> Priority
+ NewTicketHistory --> HistoryEvent
+ CreateTicketRequest --> Priority
+ TicketFilter --> TicketStatus
+ TicketFilter --> Priority
+ NewUserRequest --> Role
+ TicketService ..> CreateTicketRequest
+ TicketService ..> TicketFilter
+ TicketService ..> TicketListView
+ UserService ..> NewUserRequest
+ Toolkit ..> TableResult
+ Toolkit ..> DetailResult
+ Toolkit ..> Banner
+ ResultOfT <.. ResultOfActor : alias
+ ResultOfT <.. ResultOfUser : alias
+ ResultOfT <.. ResultOfTicket : alias
+ ResultOfT <.. ResultOfComment : alias
+ ResultOfT <.. ResultOfDashboardCounts : alias
+ ResultOfT <.. ResultOfVectorUser : alias
+ ResultOfT <.. ResultOfVectorTicket : alias
+ ResultOfT <.. ResultOfVectorComment : alias
+ ResultOfT <.. ResultOfVectorTicketHistory : alias
+
+ note for Database "SQLite RAII wrapper. The current headers do not declare a concrete repository adapter or a concrete ITransactionRunner adapter, so none is drawn here."
+ note for TicketPolicyFunctions "A diagram grouping for free functions in service::policy; this is not a C++ class."
+ note for TicketIdUtilities "A diagram grouping for free functions/constants in TicketId.hpp; this is not a C++ class."
+ note for ui.Toolkit "runForm(), pick(), setSession() and flash() are inherited concrete Toolkit methods. Backends override only the five virtual primitives. Free functions are grouped separately in ToolkitUtilities."
+
+ note for domain.Ticket "creatorId and assigneeId are scalar IDs; creatorName and assigneeName are populated by repository joins. Dashed dependencies show identifier references, not object ownership."
