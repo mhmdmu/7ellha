@@ -42,6 +42,7 @@ add_library(hellha_core STATIC
   src/db/Database.cpp
   src/core/Sha256PasswordHasher.cpp
   src/db/SqliteUserRepository.cpp
+  src/db/SqliteHistoryRepository.cpp
 )
 target_include_directories(hellha_core PUBLIC include)
 target_link_libraries(hellha_core PUBLIC sqlite3)
@@ -85,7 +86,7 @@ target_compile_options(hellha_ui_demo PRIVATE ${HELLHA_WARNINGS})
 # Service-level tests: plain executable, small assert macro, no framework.
 # ConsoleToolkit is compiled into the tests directly so its contract is tested in both build configurations.
 add_executable(hellha_service_tests tests/test_main.cpp tests/test_db.cpp tests/test_ui_toolkit.cpp
-  tests/test_console_toolkit.cpp tests/test_ticket_id.cpp tests/test_contracts.cpp tests/test_ticket_policy.cpp src/ui/console/ConsoleToolkit.cpp tests/test_user_repository.cpp)
+  tests/test_console_toolkit.cpp tests/test_ticket_id.cpp tests/test_contracts.cpp tests/test_ticket_policy.cpp src/ui/console/ConsoleToolkit.cpp tests/test_user_repository.cpp tests/test_history_repository.cpp)
 target_include_directories(hellha_service_tests PRIVATE tests src/ui)
 target_link_libraries(hellha_service_tests PRIVATE hellha_core hellha_ui_api)
 target_compile_options(hellha_service_tests PRIVATE ${HELLHA_WARNINGS})
