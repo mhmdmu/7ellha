@@ -1,0 +1,57 @@
+sequenceDiagram
+    autonumber
+    actor Emp as Employee
+    participant UI as UI Screen (Toolkit)
+    participant TS as TicketService
+    participant S as Session
+    participant P as policy (TicketPolicy)
+    participant C as Clock
+    participant TX as ITransactionRunner
+    participant TR as ITicketRepository
+    participant HR as IHistoryRepository
+
+    Emp->>UI: fill title, description, category, priority
+    UI->>TS: create(session, CreateTicketRequest)
+    TS->>S: require()
+    alt not logged in
+        S-->>TS: Error NotAuthenticated
+        TS-->>UI: Result error
+        UI-->>Emp: show error
+    else authenticated
+        S-->>TS: Actor
+        TS->>P: canCreateTicket(actor)
+        alt not an Employee
+            P-->>TS: false
+            TS-->>UI: Error PermissionDenied
+            UI-->>Emp: show error
+        else Employee
+            P-->>TS: true
+            TS->>TS: trim fields, validate required and limits (BR-01, BR-25)
+            TS->>P: isEmployeeSelectablePriority(priority)
+            P-->>TS: true / false (false for Critical)
+            alt invalid input or Critical priority
+                TS-->>UI: Error ValidationFailed (nothing saved)
+                UI-->>Emp: show error, keep input
+            else valid
+                TS->>C: nowUtc()
+                C-->>TS: Timestamp
+                TS->>TS: build NewTicket (createdAt = Timestamp)
+                TS->>TX: run(work)
+                activate TX
+                TX->>TR: insert(NewTicket)
+                TR-->>TX: Ticket (Open, new id)
+                TX->>HR: append(NewTicketHistory: Created, old/new = none)
+                HR-->>TX: ok
+                deactivate TX
+                alt StorageError thrown
+                    TX-->>TS: exception, rollback of both writes
+                    TS-->>UI: Error Internal
+                    UI-->>Emp: show error
+                else committed
+                    TX-->>TS: commit OK
+                    TS-->>UI: Result Ticket
+                    UI-->>Emp: flash Success, show HL-00000N
+                end
+            end
+        end
+    end
