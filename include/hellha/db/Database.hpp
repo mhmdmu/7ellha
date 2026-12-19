@@ -35,6 +35,7 @@ class Database {
 
  private:
   sqlite3* db_ = nullptr;
+  int txDepth_ = 0;
 };
 
 }  // namespace hellha::db
