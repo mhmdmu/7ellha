@@ -41,6 +41,8 @@ endif()
 add_library(hellha_core STATIC
   src/db/Database.cpp
   src/db/SqliteTransactionRunner.cpp
+  src/core/Sha256PasswordHasher.cpp
+  src/db/SqliteUserRepository.cpp
 )
 target_include_directories(hellha_core PUBLIC include)
 target_link_libraries(hellha_core PUBLIC sqlite3)
