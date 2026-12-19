@@ -44,6 +44,7 @@ add_library(hellha_core STATIC
   src/core/Sha256PasswordHasher.cpp
   src/db/SqliteUserRepository.cpp
   src/app/AppContext.cpp
+  src/db/SqliteHistoryRepository.cpp
 )
 target_include_directories(hellha_core PUBLIC include)
 target_link_libraries(hellha_core PUBLIC sqlite3)
@@ -102,6 +103,7 @@ add_executable(hellha_service_tests
   tests/test_ticket_id.cpp
   tests/test_contracts.cpp
   tests/test_ticket_policy.cpp
+  tests/test_history_repository.cpp
   src/ui/console/ConsoleToolkit.cpp
 )
 target_include_directories(hellha_service_tests PRIVATE tests src/ui)
