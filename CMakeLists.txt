@@ -45,6 +45,7 @@ add_library(hellha_core STATIC
   src/db/SqliteUserRepository.cpp
   src/app/AppContext.cpp
   src/db/SqliteHistoryRepository.cpp
+  src/service/AuthService.cpp
 )
 target_include_directories(hellha_core PUBLIC include)
 target_link_libraries(hellha_core PUBLIC sqlite3)
@@ -105,6 +106,7 @@ add_executable(hellha_service_tests
   tests/test_ticket_policy.cpp
   tests/test_history_repository.cpp
   src/ui/console/ConsoleToolkit.cpp
+  tests/test_auth_service.cpp
 )
 target_include_directories(hellha_service_tests PRIVATE tests src/ui)
 target_link_libraries(hellha_service_tests PRIVATE hellha_screens hellha_core hellha_ui_api)
