@@ -38,20 +38,25 @@ sequenceDiagram
                 TS->>TS: build NewTicket (createdAt = Timestamp)
                 TS->>TX: run(work)
                 activate TX
-                TX->>TR: insert(NewTicket)
-                TR-->>TX: Ticket (Open, new id)
-                TX->>HR: append(NewTicketHistory: Created, old/new = none)
-                HR-->>TX: ok
-                deactivate TX
-                alt StorageError thrown
-                    TX-->>TS: exception, rollback of both writes
+                rect rgb(235, 245, 255)
+                    Note over TS,HR: inside tx_.run(work): one transaction (BR-14)
+                    TS->>TR: insert(NewTicket)
+                    TR-->>TS: Ticket (Open, new id)
+                    TS->>HR: append(Created, ticketId = new id, actorId, createdAt, old/new = none)
+                    HR-->>TS: ok
+                end
+                alt insert or append throws StorageError
+                    TX->>TX: roll back both writes
+                    TX-->>TS: rethrow StorageError
                     TS-->>UI: Error Internal
                     UI-->>Emp: show error
-                else committed
-                    TX-->>TS: commit OK
+                else no exception
+                    TX->>TX: commit
+                    TX-->>TS: return
                     TS-->>UI: Result Ticket
                     UI-->>Emp: flash Success, show HL-00000N
                 end
+                deactivate TX
             end
         end
     end
