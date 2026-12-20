@@ -1,9 +1,10 @@
 @startuml class-diagram
-!pragma layout smetana
 hide empty members
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
-
+left to right direction
+skinparam nodesep 15
+skinparam ranksep 70
 package domain {
   class User {
     +id : long long
@@ -98,6 +99,7 @@ package core {
     +value() : T
     +error() : Error
   }
+  class StorageError
   class Error {
     +code : ErrorCode
     +message : string
@@ -206,6 +208,7 @@ package db {
   class SqliteUserRepository
   class SqliteHistoryRepository
   class SqliteTransactionRunner
+  class DbError
 }
 
 package app {
@@ -223,10 +226,6 @@ package ui {
     +table(TableSpec) : TableResult
     +detail(DetailSpec) : DetailResult
     +confirm(ConfirmSpec) : bool
-    +runForm(FormSpec, SubmitFn) : bool
-    +pick(string, vector<string>) : optional<int>
-    +setSession(string) : void
-    +flash(Tone, string) : void
   }
   class ConsoleToolkit
   class FtxuiToolkit {
@@ -243,6 +242,8 @@ ITransactionRunner <|.. SqliteTransactionRunner
 Toolkit <|-- ConsoleToolkit
 Toolkit <|-- FtxuiToolkit
 
+StorageError <|-- DbError
+
 ' adapters use the database
 SqliteUserRepository --> Database
 SqliteHistoryRepository --> Database
@@ -250,27 +251,17 @@ SqliteTransactionRunner --> Database
 
 ' services use interfaces (one line per constructor parameter)
 AuthService --> IUserRepository
-AuthService --> IPasswordHasher
 UserService --> IUserRepository
 UserService --> ITicketRepository
-UserService --> IPasswordHasher
-UserService --> Clock
-UserService ..> TicketPolicy
 TicketService --> ITicketRepository
 TicketService --> IUserRepository
 TicketService --> IHistoryRepository
 TicketService --> ITransactionRunner
-TicketService --> Clock
-TicketService ..> TicketPolicy
 CommentService --> ITicketRepository
 CommentService --> ICommentRepository
-CommentService --> Clock
-CommentService ..> TicketPolicy
 HistoryService --> ITicketRepository
 HistoryService --> IHistoryRepository
-HistoryService ..> TicketPolicy
 DashboardService --> ITicketRepository
-DashboardService ..> TicketPolicy
 
 ' repository interfaces work with domain entities
 IUserRepository ..> User
@@ -289,15 +280,8 @@ Session --> Actor
 Result --> Error
 Error --> ErrorCode
 
-' composition root
+' composition root (also owns the clock, hasher, repositories and transaction runner)
 AppContext *-- Database
-AppContext *-- Clock
-AppContext *-- IPasswordHasher
-AppContext *-- IUserRepository
-AppContext *-- ITicketRepository
-AppContext *-- ICommentRepository
-AppContext *-- IHistoryRepository
-AppContext *-- ITransactionRunner
 AppContext *-- AuthService
 AppContext *-- UserService
 AppContext *-- TicketService
@@ -309,5 +293,24 @@ note right of Ticket
   creatorId and assigneeId are stored as IDs;
   creatorName and assigneeName are filled in by
   repository joins.
+end note
+note as ClockHasherNote
+  UserService, TicketService and CommentService take a Clock;
+  AuthService and UserService take an IPasswordHasher.
+end note
+ClockHasherNote .. Clock
+ClockHasherNote .. IPasswordHasher
+
+note bottom of StorageError
+  Repositories throw StorageError; services turn it into ErrorCode::Internal.
+end note
+
+note bottom of TicketPolicy
+  Every service except AuthService calls TicketPolicy for its permission checks.
+end note
+
+note bottom of AppContext
+  Also owns the clock, password hasher, repositories
+  and transaction runner (not drawn to keep the diagram readable).
 end note
 @enduml
