@@ -75,3 +75,20 @@ HELLHA_TEST(login_failures_are_indistinguishable) {
   HELLHA_ASSERT(wrongPassword.error().message == deactivated.error().message);
   HELLHA_ASSERT(!session.isAuthenticated());
 }
+
+// FR-21, BR-32: logout clears the session.
+HELLHA_TEST(logout_clears_session) {
+  db::Database db(":memory:");
+  db.apply_schema_file(HELLHA_SCHEMA_PATH);
+  db::SqliteUserRepository users(db);
+  Sha256PasswordHasher hasher;
+  service::AuthService auth(users, hasher);
+  addUser(users, hasher, "a@x.com", "password123", domain::Role::Employee);
+
+  Session session;
+  HELLHA_ASSERT(auth.login(session, "a@x.com", "password123").ok());
+  auth.logout(session);
+  HELLHA_ASSERT(!session.isAuthenticated());
+  auto r = session.require();
+  HELLHA_ASSERT(!r.ok() && r.error().code == ErrorCode::NotAuthenticated);
+}

@@ -49,4 +49,5 @@ Result<Actor> AuthService::login(Session& session, const std::string& email,
   }
 }
 
+void AuthService::logout(Session& session) { session.end(); }
 }  // namespace hellha::service
