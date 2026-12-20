@@ -1,55 +1,21 @@
 #include "hellha/db/SqliteUserRepository.hpp"
 
-#include <sqlite3.h>  // use the same include style as Database.cpp
+#include <sqlite3.h>  // sqlite3_last_insert_rowid
 
 #include <string>
 
+#include "Statement.hpp"
+
 namespace hellha::db {
+
+using detail::Statement;
+
 namespace {
 
 // Column order used by every SELECT below (see readUser / readCredentials).
 std::string selectSql(const std::string& tail) {
   return "SELECT id, name, email, role, active, created_at, password_hash, salt FROM users " + tail;
 }
-
-// RAII prepared statement. Every user value goes through bind*, never into the SQL text.
-class Statement {
- public:
-  Statement(sqlite3* db, const std::string& sql) : db_(db) {
-    if (sqlite3_prepare_v2(db_, sql.c_str(), -1, &stmt_, nullptr) != SQLITE_OK)
-      throw DbError(sqlite3_errmsg(db_));
-  }
-  ~Statement() { sqlite3_finalize(stmt_); }
-  Statement(const Statement&) = delete;
-  Statement& operator=(const Statement&) = delete;
-
-  void bindText(int index, const std::string& value) {
-    check(sqlite3_bind_text(stmt_, index, value.c_str(), static_cast<int>(value.size()),
-                            SQLITE_TRANSIENT));
-  }
-  void bindInt(int index, long long value) { check(sqlite3_bind_int64(stmt_, index, value)); }
-
-  // true = a row is ready, false = finished. Throws DbError on failure.
-  bool step() {
-    const int rc = sqlite3_step(stmt_);
-    if (rc == SQLITE_ROW) return true;
-    if (rc == SQLITE_DONE) return false;
-    throw DbError(sqlite3_errmsg(db_));
-  }
-
-  std::string text(int column) const {
-    const unsigned char* p = sqlite3_column_text(stmt_, column);
-    return p ? reinterpret_cast<const char*>(p) : std::string();
-  }
-  long long integer(int column) const { return sqlite3_column_int64(stmt_, column); }
-
- private:
-  void check(int rc) {
-    if (rc != SQLITE_OK) throw DbError(sqlite3_errmsg(db_));
-  }
-  sqlite3* db_;
-  sqlite3_stmt* stmt_ = nullptr;
-};
 
 domain::User readUser(const Statement& s) {
   domain::User u;
