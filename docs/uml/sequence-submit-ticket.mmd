@@ -13,50 +13,36 @@ sequenceDiagram
     Emp->>UI: fill title, description, category, priority
     UI->>TS: create(session, CreateTicketRequest)
     TS->>S: require()
-    alt not logged in
-        S-->>TS: Error NotAuthenticated
-        TS-->>UI: Result error
+    S-->>TS: Actor
+    TS->>P: canCreateTicket(actor)
+    P-->>TS: bool
+    TS->>TS: trim and validate (BR-01, BR-25)
+    TS->>P: isEmployeeSelectablePriority(priority)
+    P-->>TS: bool
+    break any check fails (nothing saved)
+        TS-->>UI: Error (NotAuthenticated, PermissionDenied or ValidationFailed)
         UI-->>Emp: show error
-    else authenticated
-        S-->>TS: Actor
-        TS->>P: canCreateTicket(actor)
-        alt not an Employee
-            P-->>TS: false
-            TS-->>UI: Error PermissionDenied
-            UI-->>Emp: show error
-        else Employee
-            P-->>TS: true
-            TS->>TS: trim fields, validate required and limits (BR-01, BR-25)
-            TS->>P: isEmployeeSelectablePriority(priority)
-            P-->>TS: true / false (false for Critical)
-            alt invalid input or Critical priority
-                TS-->>UI: Error ValidationFailed (nothing saved)
-                UI-->>Emp: show error, keep input
-            else valid
-                TS->>C: nowUtc()
-                C-->>TS: Timestamp
-                TS->>TS: build NewTicket (createdAt = Timestamp)
-                TS->>TX: run(work)
-                activate TX
-                rect rgb(235, 245, 255)
-                    Note over TS,HR: inside tx_.run(work): one transaction (BR-14)
-                    TS->>TR: insert(NewTicket)
-                    TR-->>TS: Ticket (Open, new id)
-                    TS->>HR: append(Created, ticketId = new id, actorId, createdAt, old/new = none)
-                    HR-->>TS: ok
-                end
-                alt insert or append throws StorageError
-                    TX->>TX: roll back both writes
-                    TX-->>TS: rethrow StorageError
-                    TS-->>UI: Error Internal
-                    UI-->>Emp: show error
-                else no exception
-                    TX->>TX: commit
-                    TX-->>TS: return
-                    TS-->>UI: Result Ticket
-                    UI-->>Emp: flash Success, show HL-00000N
-                end
-                deactivate TX
-            end
-        end
+    end
+    TS->>C: nowUtc()
+    C-->>TS: Timestamp (UTC, BR-27)
+    TS->>TX: run(work)
+    activate TX
+    rect rgb(235, 245, 255)
+        Note over TS,HR: one transaction (BR-14). The history entry gets the new ticket id, the actor and the same timestamp.
+        TS->>TR: insert(NewTicket)
+        TR-->>TS: Ticket (Open)
+        TS->>HR: append(NewTicketHistory: Created)
+        HR-->>TS: ok
+    end
+    deactivate TX
+    alt insert or append throws StorageError
+        TX->>TX: roll back
+        TX-->>TS: rethrow StorageError
+        TS-->>UI: Error Internal
+        UI-->>Emp: show error
+    else no exception
+        TX->>TX: commit
+        TX-->>TS: return
+        TS-->>UI: Result Ticket
+        UI-->>Emp: flash Success, show HL-000001 (BR-24)
     end
