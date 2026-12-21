@@ -13,20 +13,25 @@ sequenceDiagram
     Emp->>UI: fill title, description, category, priority
     UI->>TS: create(session, CreateTicketRequest)
     TS->>S: require()
+    break not logged in
+        TS-->>UI: Error NotAuthenticated
+        UI-->>Emp: show error
+    end
     S-->>TS: Actor
     TS->>P: canCreateTicket(actor)
-    P-->>TS: bool
+    break not an Employee
+        TS-->>UI: Error PermissionDenied
+        UI-->>Emp: show error
+    end
     TS->>TS: trim and validate (BR-01, BR-25)
     TS->>P: isEmployeeSelectablePriority(priority)
-    P-->>TS: bool
-    break any check fails (nothing saved)
-        TS-->>UI: Error (NotAuthenticated, PermissionDenied or ValidationFailed)
-        UI-->>Emp: show error
+    break invalid input or Critical (nothing saved)
+        TS-->>UI: Error ValidationFailed
+        UI-->>Emp: show error, keep input
     end
     TS->>C: nowUtc()
     C-->>TS: Timestamp (UTC, BR-27)
     TS->>TX: run(work)
-    activate TX
     rect rgb(235, 245, 255)
         Note over TS,HR: one transaction (BR-14). The history entry gets the new ticket id, the actor and the same timestamp.
         TS->>TR: insert(NewTicket)
@@ -34,7 +39,6 @@ sequenceDiagram
         TS->>HR: append(NewTicketHistory: Created)
         HR-->>TS: ok
     end
-    deactivate TX
     alt insert or append throws StorageError
         TX->>TX: roll back
         TX-->>TS: rethrow StorageError
