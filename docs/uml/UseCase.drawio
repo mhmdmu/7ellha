@@ -1,1 +1,189 @@
-<mxfile><diagram name="Use Case"><mxGraphModel><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="sys" value="HelpDesk System" style="rounded=0;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="1"><mxGeometry x="250" y="180" width="900" height="780" as="geometry" /></mxCell><mxCell id="login" value="Login" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="325" y="232" width="150" height="56" as="geometry" /></mxCell><mxCell id="logout" value="Logout" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="505" y="232" width="150" height="56" as="geometry" /></mxCell><mxCell id="search" value="Search / Filter Tickets" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="900" y="210" width="200" height="56" as="geometry" /></mxCell><mxCell id="details" value="View Ticket Details" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="600" y="498" width="200" height="56" as="geometry" /></mxCell><mxCell id="hist" value="View Ticket History" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="600" y="636" width="200" height="56" as="geometry" /></mxCell><mxCell id="rec" value="Record History" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="610" y="862" width="180" height="56" as="geometry" /></mxCell><mxCell id="submit" value="Submit Ticket" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="270" y="324" width="170" height="56" as="geometry" /></mxCell><mxCell id="own" value="View Own Tickets" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="300" y="412" width="200" height="56" as="geometry" /></mxCell><mxCell id="comment" value="Add Comment" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="300" y="562" width="200" height="56" as="geometry" /></mxCell><mxCell id="assigned" value="View Assigned Tickets" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="300" y="722" width="200" height="56" as="geometry" /></mxCell><mxCell id="status" value="Update Ticket Status" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="300" y="842" width="200" height="56" as="geometry" /></mxCell><mxCell id="users" value="Manage Users" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="900" y="322" width="200" height="56" as="geometry" /></mxCell><mxCell id="all" value="View All Tickets" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="900" y="412" width="200" height="56" as="geometry" /></mxCell><mxCell id="assign" value="Assign Ticket" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="900" y="512" width="200" height="56" as="geometry" /></mxCell><mxCell id="prio" value="Change Priority" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="900" y="612" width="200" height="56" as="geometry" /></mxCell><mxCell id="close" value="Close Ticket" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="900" y="722" width="200" height="56" as="geometry" /></mxCell><mxCell id="dash" value="View Dashboard" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="900" y="832" width="200" height="56" as="geometry" /></mxCell><mxCell id="user" value="User" style="shape=umlActor;labelPosition=right;align=left;html=1" vertex="1" parent="1"><mxGeometry x="680" y="19" width="40" height="78" as="geometry" /></mxCell><mxCell id="emp" value="Employee" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1" vertex="1" parent="1"><mxGeometry x="90" y="354" width="40" height="78" as="geometry" /></mxCell><mxCell id="agent" value="Support Agent" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1" vertex="1" parent="1"><mxGeometry x="90" y="714" width="40" height="78" as="geometry" /></mxCell><mxCell id="admin" value="Administrator" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1" vertex="1" parent="1"><mxGeometry x="1270" y="554" width="40" height="78" as="geometry" /></mxCell><mxCell id="a1" value="" style="endArrow=none;html=1" edge="1" parent="1" source="user" target="login"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a2" value="" style="endArrow=none;html=1" edge="1" parent="1" source="user" target="logout"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a3" value="" style="endArrow=none;html=1" edge="1" parent="1" source="user" target="search"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a4" value="" style="endArrow=none;html=1" edge="1" parent="1" source="user" target="details"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a5" value="" style="endArrow=none;html=1" edge="1" parent="1" source="emp" target="submit"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a6" value="" style="endArrow=none;html=1" edge="1" parent="1" source="emp" target="own"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a7" value="" style="endArrow=none;html=1" edge="1" parent="1" source="emp" target="comment"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a8" value="" style="endArrow=none;html=1" edge="1" parent="1" source="agent" target="comment"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a9" value="" style="endArrow=none;html=1" edge="1" parent="1" source="agent" target="assigned"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a10" value="" style="endArrow=none;html=1" edge="1" parent="1" source="agent" target="status"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a11" value="" style="endArrow=none;html=1;entryX=1;entryY=1" edge="1" parent="1" source="admin" target="users"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a12" value="" style="endArrow=none;html=1" edge="1" parent="1" source="admin" target="all"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a13" value="" style="endArrow=none;html=1" edge="1" parent="1" source="admin" target="assign"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a14" value="" style="endArrow=none;html=1" edge="1" parent="1" source="admin" target="prio"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a15" value="" style="endArrow=none;html=1" edge="1" parent="1" source="admin" target="close"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a16" value="" style="endArrow=none;html=1" edge="1" parent="1" source="admin" target="dash"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="d17" value="«include»" style="dashed=1;endArrow=open;html=1" edge="1" parent="1" source="status" target="rec"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="d18" value="«include»" style="dashed=1;endArrow=open;html=1;exitX=0;exitY=1" edge="1" parent="1" source="assign" target="rec"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="d19" value="«include»" style="dashed=1;endArrow=open;html=1" edge="1" parent="1" source="prio" target="rec"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="d20" value="«include»" style="dashed=1;endArrow=open;html=1" edge="1" parent="1" source="close" target="rec"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="d21" value="«extend»" style="dashed=1;endArrow=open;html=1;entryX=0;entryY=0.5" edge="1" parent="1" source="comment" target="details"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="d22" value="«extend»" style="dashed=1;endArrow=open;html=1" edge="1" parent="1" source="hist" target="details"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="gemp" value="" style="endArrow=block;endFill=0;endSize=14;html=1" edge="1" parent="1" source="emp" target="user"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="110" y="100" /></Array></mxGeometry></mxCell><mxCell id="gagent" value="" style="endArrow=block;endFill=0;endSize=14;html=1" edge="1" parent="1" source="agent" target="user"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="30" y="760" /><mxPoint x="30" y="70" /></Array></mxGeometry></mxCell><mxCell id="gadmin" value="" style="endArrow=block;endFill=0;endSize=14;html=1" edge="1" parent="1" source="admin" target="user"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1290" y="70" /></Array></mxGeometry></mxCell><mxCell id="validate" value="Validate Ticket Data" style="ellipse;whiteSpace=wrap;fillColor=#fffbe6;html=1;strokeColor=#222222" vertex="1" parent="1"><mxGeometry x="530" y="326" width="160" height="54" as="geometry" /></mxCell><mxCell id="inc_val" value="«include»" style="dashed=1;endArrow=open;html=1;exitX=1;exitY=0.5;labelBackgroundColor=#ffffff" edge="1" parent="1" source="submit" target="validate"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="unassigned" value="View Unassigned Tickets" style="ellipse;whiteSpace=wrap;html=1" vertex="1" parent="1"><mxGeometry x="300" y="782" width="200" height="56" as="geometry" /></mxCell><mxCell id="a_un" value="" style="endArrow=none;html=1" edge="1" parent="1" source="agent" target="unassigned"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="a_adm_com" value="" style="endArrow=none;html=1" edge="1" parent="1" source="admin" target="comment"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="i_sub" value="«include»" style="dashed=1;endArrow=open;html=1;rounded=0;labelBackgroundColor=#ffffff" edge="1" parent="1" source="submit" target="rec"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="540" y="385" /><mxPoint x="540" y="890" /></Array></mxGeometry></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram name="Use Case" id="0">
+    <mxGraphModel dx="678" dy="563" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sys" parent="1" style="rounded=0;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1" value="HelpDesk System" vertex="1">
+          <mxGeometry height="780" width="900" x="250" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="login" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Login" vertex="1">
+          <mxGeometry height="56" width="150" x="325" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="logout" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Logout" vertex="1">
+          <mxGeometry height="56" width="150" x="505" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="search" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Search / Filter Tickets" vertex="1">
+          <mxGeometry height="56" width="200" x="900" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="details" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="View Ticket Details" vertex="1">
+          <mxGeometry height="56" width="200" x="600" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="hist" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="View Ticket History" vertex="1">
+          <mxGeometry height="56" width="200" x="600" y="636" as="geometry" />
+        </mxCell>
+        <mxCell id="rec" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Record History" vertex="1">
+          <mxGeometry height="56" width="180" x="610" y="862" as="geometry" />
+        </mxCell>
+        <mxCell id="submit" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Submit Ticket" vertex="1">
+          <mxGeometry height="56" width="170" x="270" y="324" as="geometry" />
+        </mxCell>
+        <mxCell id="own" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="View Own Tickets" vertex="1">
+          <mxGeometry height="56" width="200" x="300" y="412" as="geometry" />
+        </mxCell>
+        <mxCell id="comment" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Add Comment" vertex="1">
+          <mxGeometry height="56" width="200" x="300" y="562" as="geometry" />
+        </mxCell>
+        <mxCell id="assigned" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="View Assigned Tickets" vertex="1">
+          <mxGeometry height="56" width="200" x="300" y="722" as="geometry" />
+        </mxCell>
+        <mxCell id="status" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Update Ticket Status" vertex="1">
+          <mxGeometry height="56" width="200" x="300" y="842" as="geometry" />
+        </mxCell>
+        <mxCell id="users" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Manage Users" vertex="1">
+          <mxGeometry height="56" width="200" x="900" y="322" as="geometry" />
+        </mxCell>
+        <mxCell id="all" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="View All Tickets" vertex="1">
+          <mxGeometry height="56" width="200" x="900" y="412" as="geometry" />
+        </mxCell>
+        <mxCell id="assign" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Assign Ticket" vertex="1">
+          <mxGeometry height="56" width="200" x="900" y="512" as="geometry" />
+        </mxCell>
+        <mxCell id="prio" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Change Priority" vertex="1">
+          <mxGeometry height="56" width="200" x="900" y="612" as="geometry" />
+        </mxCell>
+        <mxCell id="close" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="Close Ticket" vertex="1">
+          <mxGeometry height="56" width="200" x="900" y="722" as="geometry" />
+        </mxCell>
+        <mxCell id="dash" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="View Dashboard" vertex="1">
+          <mxGeometry height="56" width="200" x="900" y="832" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="shape=umlActor;labelPosition=right;align=left;html=1" value="User" vertex="1">
+          <mxGeometry height="78" width="40" x="680" y="19" as="geometry" />
+        </mxCell>
+        <mxCell id="emp" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1" value="Employee" vertex="1">
+          <mxGeometry height="78" width="40" x="90" y="354" as="geometry" />
+        </mxCell>
+        <mxCell id="agent" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1" value="Support Agent" vertex="1">
+          <mxGeometry height="78" width="40" x="90" y="714" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1" value="Administrator" vertex="1">
+          <mxGeometry height="78" width="40" x="1270" y="554" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" edge="1" parent="1" source="user" style="endArrow=none;html=1" target="login" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" edge="1" parent="1" source="user" style="endArrow=none;html=1" target="logout" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" edge="1" parent="1" source="user" style="endArrow=none;html=1" target="search" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" edge="1" parent="1" source="user" style="endArrow=none;html=1" target="details" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" edge="1" parent="1" source="emp" style="endArrow=none;html=1" target="submit" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" edge="1" parent="1" source="emp" style="endArrow=none;html=1" target="own" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" edge="1" parent="1" source="emp" style="endArrow=none;html=1" target="comment" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" edge="1" parent="1" source="agent" style="endArrow=none;html=1" target="comment" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a9" edge="1" parent="1" source="agent" style="endArrow=none;html=1" target="assigned" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a10" edge="1" parent="1" source="agent" style="endArrow=none;html=1" target="status" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a11" edge="1" parent="1" source="admin" style="endArrow=none;html=1;entryX=1;entryY=1" target="users" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a12" edge="1" parent="1" source="admin" style="endArrow=none;html=1" target="all" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a13" edge="1" parent="1" source="admin" style="endArrow=none;html=1" target="assign" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a14" edge="1" parent="1" source="admin" style="endArrow=none;html=1" target="prio" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a15" edge="1" parent="1" source="admin" style="endArrow=none;html=1" target="close" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a16" edge="1" parent="1" source="admin" style="endArrow=none;html=1" target="dash" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d17" edge="1" parent="1" source="status" style="dashed=1;endArrow=open;html=1" target="rec" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d18" edge="1" parent="1" source="assign" style="dashed=1;endArrow=open;html=1;exitX=0;exitY=1" target="rec" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d19" edge="1" parent="1" source="prio" style="dashed=1;endArrow=open;html=1" target="rec" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d20" edge="1" parent="1" source="close" style="dashed=1;endArrow=open;html=1" target="rec" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d21" edge="1" parent="1" source="comment" style="dashed=1;endArrow=open;html=1;entryX=0;entryY=0.5" target="details" value="«extend»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d22" edge="1" parent="1" source="hist" style="dashed=1;endArrow=open;html=1" target="details" value="«extend»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="gemp" edge="1" parent="1" source="emp" style="endArrow=block;endFill=0;endSize=14;html=1" target="user" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="110" y="100" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gagent" edge="1" parent="1" source="agent" style="endArrow=block;endFill=0;endSize=14;html=1" target="user" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="30" y="760" />
+              <mxPoint x="30" y="70" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gadmin" edge="1" parent="1" style="endArrow=block;endFill=0;endSize=14;html=1" value="">
+          <mxGeometry relative="1" x="0.0599" as="geometry">
+            <Array as="points">
+              <mxPoint x="1240" y="40" />
+            </Array>
+            <mxPoint x="1240" y="544" as="sourcePoint" />
+            <mxPoint x="730" y="40" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="validate" parent="1" style="ellipse;whiteSpace=wrap;fillColor=#fffbe6;html=1;strokeColor=#222222" value="Validate Ticket Data" vertex="1">
+          <mxGeometry height="54" width="160" x="530" y="326" as="geometry" />
+        </mxCell>
+        <mxCell id="inc_val" edge="1" parent="1" source="submit" style="dashed=1;endArrow=open;html=1;exitX=1;exitY=0.5;labelBackgroundColor=#ffffff" target="validate" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="unassigned" parent="1" style="ellipse;whiteSpace=wrap;html=1" value="View Unassigned Tickets" vertex="1">
+          <mxGeometry height="56" width="200" x="300" y="782" as="geometry" />
+        </mxCell>
+        <mxCell id="a_un" edge="1" parent="1" source="agent" style="endArrow=none;html=1" target="unassigned" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_adm_com" edge="1" parent="1" source="admin" style="endArrow=none;html=1" target="comment" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="i_sub" edge="1" parent="1" source="submit" style="dashed=1;endArrow=open;html=1;rounded=0;labelBackgroundColor=#ffffff" target="rec" value="«include»">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="385" />
+              <mxPoint x="540" y="890" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
