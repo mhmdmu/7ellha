@@ -1,0 +1,37 @@
+flowchart TD
+    Start([Start]) --> Auth{"Session authenticated?"}
+
+    subgraph Service["TicketService::changeStatus"]
+        Auth -->|No| NotAuth["Return NotAuthenticated"]
+        Auth -->|Yes| Load["Load ticket by id"]
+        Load --> Visible{"Ticket exists and is visible to actor?"}
+        Visible -->|No| NotFound["Return NotFound"]
+        Visible -->|Yes| Assignment{"Support agent?"}
+
+        Assignment -->|Yes| Assigned{"Ticket is assigned to this agent?"}
+        Assigned -->|No| InvalidAssignment["Return InvalidState"]
+        Assigned -->|Yes| Transition
+
+        Assignment -->|No| Transition{"Allowed transition for actor and current status?"}
+        Transition -->|No| InvalidTransition["Return InvalidState or PermissionDenied"]
+        Transition -->|Yes| Now["Get UTC timestamp"]
+        Now --> Transaction
+    end
+
+    subgraph Atomic["ITransactionRunner transaction"]
+        Transaction["Begin transaction"] --> Update["Update ticket status"]
+        Update --> History["Append StatusChanged history<br/>old status / new status / actor / timestamp"]
+        History --> Commit{"Storage writes succeed?"}
+    end
+
+    Commit -->|No| Rollback["Roll back"]
+    Rollback --> Internal["Return Internal"]
+    Commit -->|Yes| CommitOk["Commit"]
+    CommitOk --> Success["Return fresh Ticket"]
+
+    NotAuth --> End([Result])
+    NotFound --> End
+    InvalidAssignment --> End
+    InvalidTransition --> End
+    Internal --> End
+    Success --> End
