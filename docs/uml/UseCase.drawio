@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Use Case" id="0">
-    <mxGraphModel dx="678" dy="563" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1340" dy="1113" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -136,25 +136,25 @@
         <mxCell id="d22" edge="1" parent="1" source="hist" style="dashed=1;endArrow=open;html=1" target="details" value="«extend»">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="gemp" edge="1" parent="1" source="emp" style="endArrow=block;endFill=0;endSize=14;html=1" target="user" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="gemp" edge="1" parent="1" source="emp" style="endArrow=block;endFill=0;endSize=14;html=1;entryX=0.5;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="user" value="">
+          <mxGeometry relative="1" x="-0.0231" as="geometry">
             <Array as="points">
-              <mxPoint x="110" y="100" />
+              <mxPoint x="110" y="58" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="gagent" edge="1" parent="1" source="agent" style="endArrow=block;endFill=0;endSize=14;html=1" target="user" value="">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="gagent" edge="1" parent="1" source="agent" style="endArrow=block;endFill=0;endSize=14;html=1;entryX=0.25;entryY=0.1;entryDx=0;entryDy=0;entryPerimeter=0;" target="user" value="">
+          <mxGeometry relative="1" x="-0.0346" as="geometry">
             <Array as="points">
               <mxPoint x="30" y="760" />
-              <mxPoint x="30" y="70" />
+              <mxPoint x="30" y="30" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="gadmin" edge="1" parent="1" style="endArrow=block;endFill=0;endSize=14;html=1" value="">
-          <mxGeometry relative="1" x="0.0599" as="geometry">
+        <mxCell id="gadmin" edge="1" parent="1" source="admin" style="endArrow=block;endFill=0;endSize=14;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.75;entryY=0.1;entryDx=0;entryDy=0;entryPerimeter=0;" target="user" value="">
+          <mxGeometry relative="1" x="0.0994" as="geometry">
             <Array as="points">
-              <mxPoint x="1240" y="40" />
+              <mxPoint x="1300" y="26.8" />
             </Array>
             <mxPoint x="1240" y="544" as="sourcePoint" />
             <mxPoint x="730" y="40" as="targetPoint" />
