@@ -1,0 +1,52 @@
+sequenceDiagram
+    autonumber
+    actor Emp as Employee
+    participant UI as UI Screen (Toolkit)
+    participant TS as TicketService
+    participant S as Session
+    participant P as policy (TicketPolicy)
+    participant C as Clock
+    participant TX as ITransactionRunner
+    participant TR as ITicketRepository
+    participant HR as IHistoryRepository
+
+    Emp->>UI: fill title, description, category, priority
+    UI->>TS: create(session, CreateTicketRequest)
+    TS->>S: require()
+    break not logged in
+        TS-->>UI: Error NotAuthenticated
+        UI-->>Emp: show error
+    end
+    S-->>TS: Actor
+    TS->>P: canCreateTicket(actor)
+    break not an Employee
+        TS-->>UI: Error PermissionDenied
+        UI-->>Emp: show error
+    end
+    TS->>TS: trim and validate (BR-01, BR-25)
+    TS->>P: isEmployeeSelectablePriority(priority)
+    break invalid input or Critical (nothing saved)
+        TS-->>UI: Error ValidationFailed
+        UI-->>Emp: show error, keep input
+    end
+    TS->>C: nowUtc()
+    C-->>TS: Timestamp (UTC, BR-27)
+    TS->>TX: run(work)
+    rect rgb(235, 245, 255)
+        Note over TS,HR: one transaction (BR-14). The history entry gets the new ticket id, the actor and the same timestamp.
+        TS->>TR: insert(NewTicket)
+        TR-->>TS: Ticket (Open)
+        TS->>HR: append(NewTicketHistory: Created)
+        HR-->>TS: ok
+    end
+    alt insert or append throws StorageError
+        TX->>TX: roll back
+        TX-->>TS: rethrow StorageError
+        TS-->>UI: Error Internal
+        UI-->>Emp: show error
+    else no exception
+        TX->>TX: commit
+        TX-->>TS: return
+        TS-->>UI: Result Ticket
+        UI-->>Emp: flash Success, show HL-000001 (BR-24)
+    end
