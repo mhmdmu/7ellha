@@ -1,0 +1,156 @@
+<mxfile host="Electron">
+  <diagram name="Submit Ticket" id="0">
+    <mxGraphModel dx="701" dy="583" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1150" pageHeight="1300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l1" parent="1" style="swimlane;startSize=40;html=1" value="Employee" vertex="1">
+          <mxGeometry height="1200" width="360" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="submit" parent="l1" style="rounded=1;whiteSpace=wrap;html=1" value="Submit form" vertex="1">
+          <mxGeometry height="50" width="240" x="60" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="start" parent="l1" style="ellipse;fillColor=#000000;html=1" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="165" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="open" parent="l1" style="rounded=1;whiteSpace=wrap;html=1" value="Choose &quot;Create Ticket&quot;" vertex="1">
+          <mxGeometry height="50" width="240" x="60" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="merge" parent="l1" style="rhombus;html=1" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="155" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="enter" parent="l1" style="rounded=1;whiteSpace=wrap;html=1" value="Enter title, description,&lt;br&gt;category, priority (Low/Medium/High)" vertex="1">
+          <mxGeometry height="60" width="270" x="45" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" parent="1" style="swimlane;startSize=40;html=1" value="7ellha System" vertex="1">
+          <mxGeometry height="1200" width="680" x="400" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="valid" parent="l2" style="rhombus;html=1" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="255" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="err" parent="l2" style="rounded=1;whiteSpace=wrap;html=1" value="Show validation error" vertex="1">
+          <mxGeometry height="50" width="180" x="10" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="save" parent="l2" style="rounded=1;whiteSpace=wrap;html=1" value="&lt;b&gt;System saves automatically (one transaction)&lt;/b&gt;&lt;br&gt;Save ticket as Open + generate ID (e.g. HL-000001)&lt;br&gt;Record creator + creation date/time (UTC)&lt;br&gt;Add creation entry to ticket history" vertex="1">
+          <mxGeometry height="90" width="360" x="100" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" parent="l2" style="rhombus;html=1" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="255" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="denied" parent="l2" style="rounded=1;whiteSpace=wrap;html=1" value="Show &quot;Access denied&quot;" vertex="1">
+          <mxGeometry height="50" width="210" x="445" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="end2" parent="l2" style="shape=endState;fillColor=#000000;html=1" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="533" y="233" as="geometry" />
+        </mxCell>
+        <mxCell id="form" parent="l2" style="rounded=1;whiteSpace=wrap;html=1" value="Display ticket form" vertex="1">
+          <mxGeometry height="50" width="240" x="160" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="ok" parent="l2" style="rhombus;html=1" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="255" y="955" as="geometry" />
+        </mxCell>
+        <mxCell id="fail" parent="l2" style="rounded=1;whiteSpace=wrap;html=1" value="Roll back, show &quot;Save failed&quot;" vertex="1">
+          <mxGeometry height="50" width="220" x="445" y="955" as="geometry" />
+        </mxCell>
+        <mxCell id="end3" parent="l2" style="shape=endState;fillColor=#000000;html=1" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="538" y="1045" as="geometry" />
+        </mxCell>
+        <mxCell id="show" parent="l2" style="rounded=1;whiteSpace=wrap;html=1" value="Show success message&lt;br&gt;and ticket ID" vertex="1">
+          <mxGeometry height="60" width="240" x="160" y="1045" as="geometry" />
+        </mxCell>
+        <mxCell id="end" parent="l2" style="shape=endState;fillColor=#000000;html=1" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="263" y="1140" as="geometry" />
+        </mxCell>
+        <mxCell id="auth2" parent="l2" style="rhombus;html=1" value="" vertex="1">
+          <mxGeometry height="50" width="50" x="255" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="denied2" parent="l2" style="rounded=1;whiteSpace=wrap;html=1" value="Show &quot;Access denied&quot;" vertex="1">
+          <mxGeometry height="50" width="210" x="445" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="end4" parent="l2" style="shape=endState;fillColor=#000000;html=1" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="533" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="validate" parent="l2" style="rounded=1;whiteSpace=wrap;html=1" value="Validate input: required fields,&lt;br&gt;max lengths, allowed priority" vertex="1">
+          <mxGeometry height="50" width="240" x="160" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="prio" parent="l2" style="rounded=1;whiteSpace=wrap;html=1" value="Apply priority:&lt;br&gt;selected, or Medium by default" vertex="1">
+          <mxGeometry height="60" width="240" x="160" y="735" as="geometry" />
+        </mxCell>
+        <mxCell id="f0" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="open" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" edge="1" parent="1" source="open" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="auth" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" edge="1" parent="1" source="auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="denied" value="[not authorized]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" edge="1" parent="1" source="denied" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="end2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" edge="1" parent="1" source="auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="form" value="[authorized]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f6" edge="1" parent="1" source="merge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="enter" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f7" edge="1" parent="1" source="enter" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="submit" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f13" edge="1" parent="1" source="ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="fail" value="[write failed]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f14" edge="1" parent="1" source="fail" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="end3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f15" edge="1" parent="1" source="ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="show" value="[saved]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f16" edge="1" parent="1" source="show" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff" target="end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" edge="1" parent="1" source="form" style="rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="merge" value="">
+          <mxGeometry relative="1" x="-0.3079" as="geometry">
+            <mxPoint x="560" y="287.5" as="sourcePoint" />
+            <mxPoint x="250" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f8" edge="1" parent="1" source="submit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="auth2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f17" edge="1" parent="1" source="auth2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="denied2" value="[not authorized]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f18" edge="1" parent="1" source="denied2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="end4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f19" edge="1" parent="1" source="auth2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="validate" value="[authorized]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f20" edge="1" parent="1" source="validate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="valid" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f9" edge="1" parent="1" source="valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="err" value="[invalid]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f10" edge="1" parent="1" source="err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" target="merge" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="60" y="695" />
+              <mxPoint x="60" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f11" edge="1" parent="1" source="valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="prio" value="[valid]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f21" edge="1" parent="1" source="prio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="save" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f12" edge="1" parent="1" source="save" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;html=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="ok" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
