@@ -1,5 +1,7 @@
 #include "hellha/db/SqliteTicketRepository.hpp"
 
+#include <sqlite3.h>
+
 #include <string>
 
 #include "Statement.hpp"
@@ -8,18 +10,17 @@ namespace hellha::db {
 
 using detail::Statement;
 
-std::optional<domain::Ticket> SqliteTicketRepository::findById(long long id) const {
-  Statement statement(db_.handle(),
-                      "SELECT t.id, t.title, t.description, t.category, t.priority, t.status, "
-                      "t.creator_id, c.name, t.assignee_id, a.name, t.created_at, t.updated_at "
-                      "FROM tickets AS t "
-                      "JOIN users AS c ON c.id = t.creator_id "
-                      "LEFT JOIN users AS a ON a.id = t.assignee_id "
-                      "WHERE t.id = ?;");
-  statement.bindInt(1, id);
+namespace {
 
-  if (!statement.step()) return std::nullopt;
+// Shared by findById() and list(), so both read the same columns in the same order.
+constexpr const char* kSelectTicket =
+    "SELECT t.id, t.title, t.description, t.category, t.priority, t.status, "
+    "t.creator_id, c.name, t.assignee_id, a.name, t.created_at, t.updated_at "
+    "FROM tickets AS t "
+    "JOIN users AS c ON c.id = t.creator_id "
+    "LEFT JOIN users AS a ON a.id = t.assignee_id";
 
+domain::Ticket readTicket(const Statement& statement) {
   const auto priority = domain::parsePriority(statement.text(4));
   const auto status = domain::parseStatus(statement.text(5));
   if (!priority || !status) throw DbError("Unknown priority or status stored in tickets");
@@ -42,6 +43,16 @@ std::optional<domain::Ticket> SqliteTicketRepository::findById(long long id) con
   return ticket;
 }
 
+}  // namespace
+
+std::optional<domain::Ticket> SqliteTicketRepository::findById(long long id) const {
+  Statement statement(db_.handle(), std::string(kSelectTicket) + " WHERE t.id = ?;");
+  statement.bindInt(1, id);
+
+  if (!statement.step()) return std::nullopt;
+  return readTicket(statement);
+}
+
 domain::Ticket SqliteTicketRepository::insert(const domain::NewTicket& ticket) {
   Statement statement(db_.handle(),
                       "INSERT INTO tickets "
@@ -61,13 +72,13 @@ domain::Ticket SqliteTicketRepository::insert(const domain::NewTicket& ticket) {
 }
 
 std::vector<domain::Ticket> SqliteTicketRepository::list(const repo::TicketQuery& query) const {
-  std::string sql = "SELECT id FROM tickets WHERE 1=1";
-  if (query.createdBy) sql += " AND creator_id = ?";
-  if (query.assignedTo) sql += " AND assignee_id = ?";
-  if (query.unassignedOnly) sql += " AND assignee_id IS NULL";
-  if (query.status) sql += " AND status = ?";
-  if (query.priority) sql += " AND priority = ?";
-  sql += " ORDER BY created_at DESC, id DESC;";
+  std::string sql = std::string(kSelectTicket) + " WHERE 1=1";
+  if (query.createdBy) sql += " AND t.creator_id = ?";
+  if (query.assignedTo) sql += " AND t.assignee_id = ?";
+  if (query.unassignedOnly) sql += " AND t.assignee_id IS NULL";
+  if (query.status) sql += " AND t.status = ?";
+  if (query.priority) sql += " AND t.priority = ?";
+  sql += " ORDER BY t.created_at DESC, t.id DESC;";
 
   Statement statement(db_.handle(), sql);
   int index = 1;
@@ -78,7 +89,7 @@ std::vector<domain::Ticket> SqliteTicketRepository::list(const repo::TicketQuery
 
   std::vector<domain::Ticket> tickets;
   while (statement.step()) {
-    tickets.push_back(*findById(statement.integer(0)));
+    tickets.push_back(readTicket(statement));
   }
   return tickets;
 }

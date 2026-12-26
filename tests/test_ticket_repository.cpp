@@ -147,11 +147,17 @@ HELLHA_TEST(ticket_repository_counts) {
   tickets.updateAssignee(a.id, agent, "2027-01-03T09:00:00Z");
   tickets.updateAssignee(b.id, agent, "2027-01-03T09:00:00Z");
   tickets.updateStatus(b.id, domain::TicketStatus::Closed, "2027-01-03T10:00:00Z");
+  const auto c = tickets.insert(makeTicket(creator, "C", "2027-01-02T11:00:00Z"));
+  const auto d = tickets.insert(makeTicket(creator, "D", "2027-01-02T12:00:00Z"));
+  tickets.updateAssignee(c.id, agent, "2027-01-03T09:00:00Z");
+  tickets.updateAssignee(d.id, agent, "2027-01-03T09:00:00Z");
+  tickets.updateStatus(c.id, domain::TicketStatus::InProgress, "2027-01-03T10:00:00Z");
+  tickets.updateStatus(d.id, domain::TicketStatus::Resolved, "2027-01-03T10:00:00Z");
 
-  HELLHA_ASSERT(tickets.countActiveAssignedTo(agent) == 1);
+  HELLHA_ASSERT(tickets.countActiveAssignedTo(agent) == 2);
   const auto counts = tickets.dashboardCounts();
   HELLHA_ASSERT(counts.open == 1);
   HELLHA_ASSERT(counts.closed == 1);
-  HELLHA_ASSERT(counts.inProgress == 0 && counts.resolved == 0);
+  HELLHA_ASSERT(counts.inProgress == 1 && counts.resolved == 1);
   HELLHA_ASSERT(counts.criticalNotClosed == 1);
 }
