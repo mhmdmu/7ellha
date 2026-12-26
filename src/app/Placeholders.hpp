@@ -9,7 +9,7 @@
 //   placeholderLogin / placeholderLogout      -> AuthService::login / logout          (Habiba)
 //   seedDemoUsersIfEmpty                      -> SeedData (hellha --reset-demo)
 //   PlaceholderClock                          -> SystemClock                          (Mohammad)
-//   Placeholder{Tickets,Comments,History,Tx}  -> SQLite repositories + transaction runner
+//   Placeholder{Comments,History,Tx}          -> SQLite repositories + transaction runner
 //
 // Demo accounts, written to an empty database on first start (all with password "demo1234"):
 //   admin_demo@hellha.local      Administrator
@@ -64,16 +64,6 @@ inline void seedDemoUsersIfEmpty(repo::IUserRepository& users, const IPasswordHa
   }
 }
 
-struct PlaceholderTickets final : repo::ITicketRepository {
-  domain::Ticket insert(const domain::NewTicket&) override { return {}; }
-  std::optional<domain::Ticket> findById(long long) const override { return std::nullopt; }
-  std::vector<domain::Ticket> list(const repo::TicketQuery&) const override { return {}; }
-  void updateStatus(long long, domain::TicketStatus, const Timestamp&) override {}
-  void updateAssignee(long long, long long, const Timestamp&) override {}
-  void updatePriority(long long, domain::Priority, const Timestamp&) override {}
-  int countActiveAssignedTo(long long) const override { return 0; }
-  domain::DashboardCounts dashboardCounts() const override { return {}; }
-};
 struct PlaceholderComments final : repo::ICommentRepository {
   domain::Comment insert(const domain::NewComment&) override { return {}; }
   std::vector<domain::Comment> listForTicket(long long) const override { return {}; }
