@@ -45,6 +45,7 @@ add_library(hellha_core STATIC
   src/db/SqliteUserRepository.cpp
   src/app/AppContext.cpp
   src/db/SqliteHistoryRepository.cpp
+  src/db/SqliteTicketRepository.cpp
   src/service/AuthService.cpp
   src/service/UserService.cpp
 )
@@ -106,6 +107,7 @@ add_executable(hellha_service_tests
   tests/test_contracts.cpp
   tests/test_ticket_policy.cpp
   tests/test_history_repository.cpp
+  tests/test_ticket_repository.cpp
   src/ui/console/ConsoleToolkit.cpp
   tests/test_auth_service.cpp
   tests/test_user_service.cpp

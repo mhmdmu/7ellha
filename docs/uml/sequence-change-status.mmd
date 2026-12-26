@@ -1,0 +1,65 @@
+sequenceDiagram
+    autonumber
+    actor Ag as Support Agent
+    participant UI as UI Screen (Toolkit)
+    participant TS as TicketService
+    participant S as Session
+    participant P as policy (TicketPolicy)
+    participant C as Clock
+    participant TX as ITransactionRunner
+    participant TR as ITicketRepository
+    participant HR as IHistoryRepository
+
+    Ag->>UI: choose next status and confirm
+    UI->>TS: changeStatus(session, ticketId, next)
+    TS->>S: require()
+    break not logged in
+        TS-->>UI: Error NotAuthenticated
+        UI-->>Ag: show error
+    end
+    S-->>TS: Actor
+    TS->>TR: findById(ticketId)
+    TR-->>TS: optional Ticket
+    opt ticket exists
+        TS->>P: canView(actor, ticket)
+        P-->>TS: true / false
+    end
+    break missing or not visible (FR-07)
+        TS-->>UI: Error NotFound
+        UI-->>Ag: show error
+    end
+    TS->>P: isAssignedTo(ticket, actor)
+    P-->>TS: true / false
+    break not assigned to this agent (BR-06, BR-10)
+        TS-->>UI: Error PermissionDenied
+        UI-->>Ag: show error
+    end
+    TS->>P: canChangeStatus(actor, ticket, next)
+    P-->>TS: true / false
+    break transition not allowed (BR-06, BR-07)
+        TS-->>UI: Error InvalidState
+        UI-->>Ag: show error
+    end
+    TS->>C: nowUtc()
+    C-->>TS: Timestamp (UTC, BR-27)
+    TS->>TX: run(work)
+    rect rgb(235, 245, 255)
+        Note over TS,HR: one transaction (BR-14)
+        TS->>TR: updateStatus(ticketId, next, timestamp)
+        TR-->>TS: ok
+        TS->>HR: append(StatusChanged: actor, old, new, timestamp)
+        HR-->>TS: ok
+    end
+    alt update or append throws StorageError
+        TX->>TX: roll back
+        TX-->>TS: rethrow StorageError
+        TS-->>UI: Error Internal
+        UI-->>Ag: show error
+    else no exception
+        TX->>TX: commit
+        TX-->>TS: return
+        TS->>TR: findById(ticketId)
+        TR-->>TS: updated Ticket
+        TS-->>UI: Result Ticket
+        UI-->>Ag: show new status
+    end
