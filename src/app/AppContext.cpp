@@ -2,6 +2,7 @@
 
 #include "Placeholders.hpp"
 #include "hellha/core/Sha256PasswordHasher.hpp"
+#include "hellha/db/SqliteTicketRepository.hpp"
 #include "hellha/db/SqliteUserRepository.hpp"
 
 namespace hellha::app {
@@ -12,7 +13,7 @@ AppContext::AppContext(const std::string& dbPath)
       clock(std::make_unique<placeholder::PlaceholderClock>()),
       hasher(std::make_unique<Sha256PasswordHasher>()),
       users(std::make_unique<db::SqliteUserRepository>(db)),
-      tickets(std::make_unique<placeholder::PlaceholderTickets>()),
+      tickets(std::make_unique<db::SqliteTicketRepository>(db)),
       comments(std::make_unique<placeholder::PlaceholderComments>()),
       history(std::make_unique<placeholder::PlaceholderHistory>()),
       tx(std::make_unique<placeholder::PlaceholderTx>()),
