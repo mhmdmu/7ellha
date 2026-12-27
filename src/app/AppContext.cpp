@@ -2,7 +2,9 @@
 
 #include "Placeholders.hpp"
 #include "hellha/core/Sha256PasswordHasher.hpp"
+#include "hellha/db/SqliteHistoryRepository.hpp"
 #include "hellha/db/SqliteTicketRepository.hpp"
+#include "hellha/db/SqliteTransactionRunner.hpp"
 #include "hellha/db/SqliteUserRepository.hpp"
 
 namespace hellha::app {
@@ -15,8 +17,8 @@ AppContext::AppContext(const std::string& dbPath)
       users(std::make_unique<db::SqliteUserRepository>(db)),
       tickets(std::make_unique<db::SqliteTicketRepository>(db)),
       comments(std::make_unique<placeholder::PlaceholderComments>()),
-      history(std::make_unique<placeholder::PlaceholderHistory>()),
-      tx(std::make_unique<placeholder::PlaceholderTx>()),
+      history(std::make_unique<db::SqliteHistoryRepository>(db)),
+      tx(std::make_unique<db::SqliteTransactionRunner>(db)),
       auth(*users, *hasher),
       userService(*users, *tickets, *hasher, *clock),
       ticketService(*tickets, *users, *history, *tx, *clock),
