@@ -9,7 +9,7 @@
 //   placeholderLogin / placeholderLogout      -> AuthService::login / logout          (Habiba)
 //   seedDemoUsersIfEmpty                      -> SeedData (hellha --reset-demo)
 //   PlaceholderClock                          -> SystemClock                          (Mohammad)
-//   PlaceholderComments                      -> SQLite repositories + transaction runner
+//   PlaceholderComments                       -> SqliteCommentRepository
 //
 // Demo accounts, written to an empty database on first start (all with password "demo1234"):
 //   admin_demo@hellha.local      Administrator

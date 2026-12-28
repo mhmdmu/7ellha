@@ -1,7 +1,6 @@
-#include <algorithm>
-#include <cctype>
 #include <string>
 
+#include "hellha/core/Text.hpp"
 #include "hellha/service/TicketPolicy.hpp"
 #include "hellha/service/TicketService.hpp"
 
@@ -13,19 +12,6 @@ namespace {
 constexpr std::size_t kMaxTitle = 100;
 constexpr std::size_t kMaxDescription = 2000;
 constexpr std::size_t kMaxCategory = 50;
-
-std::string trim(const std::string& s) {
-  auto notSpace = [](char c) { return std::isspace(static_cast<unsigned char>(c)) == 0; };
-  auto begin = std::find_if(s.begin(), s.end(), notSpace);
-  auto end = std::find_if(s.rbegin(), s.rend(), notSpace).base();
-  return begin < end ? std::string(begin, end) : std::string();
-}
-
-// Counts characters, not bytes, so that Arabic text gets the same limit as English.
-std::size_t length(const std::string& s) {
-  return static_cast<std::size_t>(std::count_if(
-      s.begin(), s.end(), [](char c) { return (static_cast<unsigned char>(c) & 0xC0) != 0x80; }));
-}
 
 }  // namespace
 
@@ -49,13 +35,13 @@ Result<domain::Ticket> TicketService::create(const Session& session,
     return makeError(ErrorCode::ValidationFailed, "Description is required.");
   }
   if (category.empty()) return makeError(ErrorCode::ValidationFailed, "Category is required.");
-  if (length(title) > kMaxTitle) {
+  if (utf8Length(title) > kMaxTitle) {
     return makeError(ErrorCode::ValidationFailed, "Title can have at most 100 characters.");
   }
-  if (length(description) > kMaxDescription) {
+  if (utf8Length(description) > kMaxDescription) {
     return makeError(ErrorCode::ValidationFailed, "Description can have at most 2000 characters.");
   }
-  if (length(category) > kMaxCategory) {
+  if (utf8Length(category) > kMaxCategory) {
     return makeError(ErrorCode::ValidationFailed, "Category can have at most 50 characters.");
   }
   if (!policy::isEmployeeSelectablePriority(request.priority)) {

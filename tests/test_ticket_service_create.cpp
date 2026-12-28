@@ -72,8 +72,33 @@ HELLHA_TEST(create_ticket_rejects_invalid_input) {
   HELLHA_ASSERT(!noTitle.ok());
   HELLHA_ASSERT(noTitle.error().code == ErrorCode::ValidationFailed);
   HELLHA_ASSERT(!longTitle.ok());
+  HELLHA_ASSERT(longTitle.error().code == ErrorCode::ValidationFailed);
   HELLHA_ASSERT(!critical.ok());
+  HELLHA_ASSERT(critical.error().code == ErrorCode::ValidationFailed);
   HELLHA_ASSERT(f.tickets.list({}).empty());
+}
+
+HELLHA_TEST(create_ticket_is_denied_to_support_agent) {
+  Fixture f;
+  f.session.start({1, "Agent", "agent@example.com", domain::Role::SupportAgent});
+
+  const auto result = f.service.create(f.session, {"Printer", "Does not print", "Hardware"});
+
+  HELLHA_ASSERT(!result.ok());
+  HELLHA_ASSERT(result.error().code == ErrorCode::PermissionDenied);
+  HELLHA_ASSERT(f.tickets.list({}).empty());
+}
+
+// BR-25: 100 Arabic letters are 200 bytes, and still within the limit.
+HELLHA_TEST(create_ticket_counts_characters_not_bytes) {
+  Fixture f;
+  std::string title;
+  for (int i = 0; i < 100; ++i) title += "\xD8\xA8";  // the letter beh in UTF-8
+
+  const auto result = f.service.create(f.session, {title, "Does not print", "Hardware"});
+
+  HELLHA_ASSERT(title.size() == 200);
+  HELLHA_ASSERT(result.ok());
 }
 
 // BR-14: if the history row cannot be written, the ticket is not saved either.
