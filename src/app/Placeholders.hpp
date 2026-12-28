@@ -9,7 +9,7 @@
 //   placeholderLogin / placeholderLogout      -> AuthService::login / logout          (Habiba)
 //   seedDemoUsersIfEmpty                      -> SeedData (hellha --reset-demo)
 //   PlaceholderClock                          -> SystemClock                          (Mohammad)
-//   Placeholder{Comments,History,Tx}          -> SQLite repositories + transaction runner
+//   PlaceholderComments                       -> SqliteCommentRepository
 //
 // Demo accounts, written to an empty database on first start (all with password "demo1234"):
 //   admin_demo@hellha.local      Administrator
@@ -68,14 +68,6 @@ struct PlaceholderComments final : repo::ICommentRepository {
   domain::Comment insert(const domain::NewComment&) override { return {}; }
   std::vector<domain::Comment> listForTicket(long long) const override { return {}; }
 };
-struct PlaceholderHistory final : repo::IHistoryRepository {
-  void append(const domain::NewTicketHistory&) override {}
-  std::vector<domain::TicketHistory> listForTicket(long long) const override { return {}; }
-};
-struct PlaceholderTx final : repo::ITransactionRunner {
-  void run(const std::function<void()>& work) override { work(); }
-};
-
 // Same contract as AuthService::login: BR-33 normalization, one generic error for every failure
 // (FR-02), deactivated accounts rejected (BR-19), session untouched on failure.
 inline Result<Actor> placeholderLogin(const repo::IUserRepository& users,

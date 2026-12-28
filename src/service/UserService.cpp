@@ -4,19 +4,13 @@
 #include <cctype>
 #include <cstddef>
 
+#include "hellha/core/Text.hpp"
 #include "hellha/service/TicketPolicy.hpp"
 
 namespace hellha::service {
 namespace {
 
 constexpr std::size_t kMinPasswordLength = 8;  // BR-18
-
-std::string trim(const std::string& s) {
-  auto notSpace = [](char c) { return std::isspace(static_cast<unsigned char>(c)) == 0; };
-  auto begin = std::find_if(s.begin(), s.end(), notSpace);
-  auto end = std::find_if(s.rbegin(), s.rend(), notSpace).base();
-  return begin < end ? std::string(begin, end) : std::string();
-}
 
 // BR-33: trim and lower-case (same rule as AuthService).
 std::string normalizeEmail(const std::string& email) {
