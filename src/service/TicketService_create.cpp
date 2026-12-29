@@ -75,4 +75,49 @@ Result<domain::Ticket> TicketService::create(const Session& session,
   }
 }
 
+Result<domain::Ticket> TicketService::get(const Session& session, long long ticketId) {
+  auto actor = session.require();
+  if (!actor) return actor.error();
+
+  try {
+    const auto ticket = tickets_.findById(ticketId);
+    // FR-07: a missing ticket and someone else's ticket give the same answer.
+    if (!ticket || !policy::canView(actor.value(), *ticket)) {
+      return makeError(ErrorCode::NotFound, "Ticket not found.");
+    }
+    return *ticket;
+  } catch (const StorageError&) {
+    return makeError(ErrorCode::Internal, "Something went wrong. Please try again.");
+  }
+}
+
+Result<std::vector<domain::Ticket>> TicketService::list(const Session& session, TicketListView view,
+                                                        const TicketFilter& filter) {
+  auto actor = session.require();
+  if (!actor) return actor.error();
+
+  repo::TicketQuery query;
+  query.status = filter.status;
+  query.priority = filter.priority;
+
+  // BR-26: the role decides which tickets are searched.
+  const domain::Role role = actor.value().role;
+  if (view == TicketListView::UnassignedQueue) {
+    if (role == domain::Role::Employee) {
+      return makeError(ErrorCode::PermissionDenied, "You cannot view the unassigned queue.");
+    }
+    query.unassignedOnly = true;
+  } else if (role == domain::Role::Employee) {
+    query.createdBy = actor.value().userId;
+  } else if (role == domain::Role::SupportAgent) {
+    query.assignedTo = actor.value().userId;
+  }
+
+  try {
+    return tickets_.list(query);
+  } catch (const StorageError&) {
+    return makeError(ErrorCode::Internal, "Something went wrong. Please try again.");
+  }
+}
+
 }  // namespace hellha::service
