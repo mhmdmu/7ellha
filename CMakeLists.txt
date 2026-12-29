@@ -110,6 +110,7 @@ add_executable(hellha_service_tests
   tests/test_history_repository.cpp
   tests/test_ticket_repository.cpp
   tests/test_ticket_service_create.cpp
+  tests/test_ticket_service_view.cpp
   src/ui/console/ConsoleToolkit.cpp
   tests/test_auth_service.cpp
   tests/test_user_service.cpp
