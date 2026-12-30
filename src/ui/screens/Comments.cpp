@@ -4,18 +4,9 @@
 #include <string>
 
 #include "hellha/domain/Enums.hpp"
+#include "hellha/ui/Time.hpp"
 
 namespace hellha::ui {
-
-namespace {
-
-// "2027-01-02T09:30:00Z" -> "2027-01-02 09:30 UTC"
-std::string displayTime(const Timestamp& t) {
-  if (t.size() < 16) return t;
-  return t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
-}
-
-}  // namespace
 
 Section commentSection(const std::vector<domain::Comment>& comments) {
   Section section{"Comments", {}, "No comments yet."};

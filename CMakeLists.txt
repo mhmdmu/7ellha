@@ -51,6 +51,7 @@ add_library(hellha_core STATIC
   src/service/TicketService_create.cpp
   src/db/SqliteCommentRepository.cpp
   src/service/CommentService.cpp
+  src/service/HistoryService.cpp
 )
 target_include_directories(hellha_core PUBLIC include)
 target_link_libraries(hellha_core PUBLIC sqlite3)
@@ -64,7 +65,7 @@ target_include_directories(hellha_ui_api PUBLIC include)
 target_compile_options(hellha_ui_api PRIVATE ${HELLHA_WARNINGS})
 
 # Screens and navigation: written only against the toolkit API, so tests link them without a backend.
-add_library(hellha_screens STATIC src/ui/screens/Navigation.cpp src/ui/screens/Comments.cpp)
+add_library(hellha_screens STATIC src/ui/screens/Navigation.cpp src/ui/screens/Comments.cpp src/ui/screens/History.cpp)
 target_link_libraries(hellha_screens PUBLIC hellha_core hellha_ui_api)
 target_compile_options(hellha_screens PRIVATE ${HELLHA_WARNINGS})
 
@@ -117,6 +118,7 @@ add_executable(hellha_service_tests
   tests/test_auth_service.cpp
   tests/test_user_service.cpp
   tests/test_comment_service.cpp
+  tests/test_history_service.cpp
 )
 target_include_directories(hellha_service_tests PRIVATE tests src/ui)
 target_link_libraries(hellha_service_tests PRIVATE hellha_screens hellha_core hellha_ui_api)
