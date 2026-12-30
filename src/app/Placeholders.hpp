@@ -3,18 +3,13 @@
 // PLACEHOLDERS (temporary). DELETE THIS FILE once the real implementations are merged.
 //
 // Users already use the real SqliteUserRepository + Sha256PasswordHasher (HLH-17). Still missing:
-// AuthService::login/logout, SystemClock and SeedData.
+// AuthService::login/logout and SystemClock.
 // These placeholders let the app start and route every role to its home menu (HLH-14). Each one is
 // replaced in src/app/AppContext.cpp as its owner's PR lands:
 //   placeholderLogin / placeholderLogout      -> AuthService::login / logout          (Habiba)
-//   seedDemoUsersIfEmpty                      -> SeedData (hellha --reset-demo)
 //   PlaceholderClock                          -> SystemClock                          (Mohammad)
 //
-// Demo accounts, written to an empty database on first start (all with password "demo1234"):
-//   admin_demo@hellha.local      Administrator
-//   agent_demo@hellha.local      Support Agent
-//   employee_a@hellha.local      Employee
-//   agent_inactive@hellha.local  Support Agent, deactivated (cannot log in, BR-19)
+// Demo accounts and tickets come from the real SeedData (include/hellha/app/SeedData.hpp).
 // =================================================================================================
 #include <algorithm>
 #include <cctype>
@@ -34,33 +29,12 @@
 
 namespace hellha::app::placeholder {
 
-inline const char* const kDemoPassword = "demo1234";
 inline const char* const kSeedTime = "2026-12-15T09:00:00Z";
 
 class PlaceholderClock final : public Clock {
  public:
   Timestamp nowUtc() const override { return kSeedTime; }
 };
-
-// Puts the demo accounts into an EMPTY users table through the real repository and hasher (salted
-// SHA-256, NFR-05). Does nothing if any user exists, like createInitialAdmin (BR-21).
-inline void seedDemoUsersIfEmpty(repo::IUserRepository& users, const IPasswordHasher& hasher) {
-  if (!users.listAll().empty()) return;
-  struct Demo {
-    const char* name;
-    domain::Role role;
-    bool active;
-  };
-  const Demo demos[] = {{"admin_demo", domain::Role::Administrator, true},
-                        {"agent_demo", domain::Role::SupportAgent, true},
-                        {"employee_a", domain::Role::Employee, true},
-                        {"agent_inactive", domain::Role::SupportAgent, false}};
-  for (const auto& d : demos) {
-    auto u = users.insert(domain::NewUser{d.name, std::string(d.name) + "@hellha.local", d.role,
-                                          hasher.create(kDemoPassword), kSeedTime});
-    if (!d.active) users.setActive(u.id, false);
-  }
-}
 
 // Same contract as AuthService::login: BR-33 normalization, one generic error for every failure
 // (FR-02), deactivated accounts rejected (BR-19), session untouched on failure.

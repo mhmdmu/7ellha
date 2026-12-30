@@ -247,3 +247,30 @@ HELLHA_TEST(list_users_and_active_agents) {
   auto agents = fx.svc.listActiveAgents(admin);
   HELLHA_ASSERT(agents.ok() && agents.value().size() == 1 && agents.value()[0].id == agent1.id);
 }
+// BR-21, BR-31: the bootstrap works once, on an empty users table, and always makes an admin.
+HELLHA_TEST(create_initial_admin_only_on_empty_table) {
+  Fixture fx;
+  auto request = makeRequest("  Boss@X.com ");
+  request.role = domain::Role::Employee;  // ignored: the bootstrap always creates an admin
+
+  const auto first = fx.svc.createInitialAdmin(request);
+  HELLHA_ASSERT(first.ok());
+  HELLHA_ASSERT(first.value().role == domain::Role::Administrator);
+  HELLHA_ASSERT(first.value().email == "boss@x.com");
+
+  const auto second = fx.svc.createInitialAdmin(makeRequest("other@x.com"));
+  HELLHA_ASSERT(!second.ok());
+  HELLHA_ASSERT(second.error().code == ErrorCode::Conflict);
+  HELLHA_ASSERT(fx.users.listAll().size() == 1);
+}
+
+HELLHA_TEST(create_initial_admin_validates_input) {
+  Fixture fx;
+  auto shortPassword = makeRequest("boss@x.com");
+  shortPassword.password = "short";
+
+  const auto result = fx.svc.createInitialAdmin(shortPassword);
+  HELLHA_ASSERT(!result.ok());
+  HELLHA_ASSERT(result.error().code == ErrorCode::ValidationFailed);
+  HELLHA_ASSERT(fx.users.listAll().empty());
+}

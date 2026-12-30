@@ -38,13 +38,10 @@ Error internalError() {
   return makeError(ErrorCode::Internal, "Something went wrong. Please try again.");
 }
 
-}  // namespace
-
-Result<domain::User> UserService::createUser(const Session& session,
-                                             const NewUserRequest& request) {
-  auto actor = requireAdmin(session);
-  if (!actor.ok()) return actor.error();
-
+// Shared by createUser and createInitialAdmin: validate, normalize, reject duplicates, hash,
+// insert.
+Result<domain::User> validateAndInsert(repo::IUserRepository& users, const IPasswordHasher& hasher,
+                                       const Clock& clock, const NewUserRequest& request) {
   const std::string name = trim(request.name);
   const std::string email = normalizeEmail(request.email);
   if (name.empty()) return makeError(ErrorCode::ValidationFailed, "Name is required.");
@@ -56,19 +53,41 @@ Result<domain::User> UserService::createUser(const Session& session,
 
   try {
     // BR-33: unique even against deactivated accounts (findByEmail does not filter by active).
-    if (users_.findByEmail(email))
+    if (users.findByEmail(email))
       return makeError(ErrorCode::Conflict, "An account with this email already exists.");
 
     domain::NewUser newUser;
     newUser.name = name;
     newUser.email = email;
     newUser.role = request.role;  // BR-17: fixed from now on
-    newUser.credentials = hasher_.create(request.password);
-    newUser.createdAt = clock_.nowUtc();
-    return users_.insert(newUser);
+    newUser.credentials = hasher.create(request.password);
+    newUser.createdAt = clock.nowUtc();
+    return users.insert(newUser);
   } catch (const StorageError&) {
     return internalError();
   }
+}
+
+}  // namespace
+
+Result<domain::User> UserService::createUser(const Session& session,
+                                             const NewUserRequest& request) {
+  auto actor = requireAdmin(session);
+  if (!actor.ok()) return actor.error();
+  return validateAndInsert(users_, hasher_, clock_, request);
+}
+
+// BR-21, BR-31: the one-time bootstrap. Allowed only while the users table is empty.
+Result<domain::User> UserService::createInitialAdmin(const NewUserRequest& request) {
+  try {
+    if (!users_.listAll().empty())
+      return makeError(ErrorCode::Conflict, "The initial administrator already exists.");
+  } catch (const StorageError&) {
+    return internalError();
+  }
+  NewUserRequest admin = request;
+  admin.role = domain::Role::Administrator;
+  return validateAndInsert(users_, hasher_, clock_, admin);
 }
 
 Result<std::vector<domain::User>> UserService::listUsers(const Session& session) {
