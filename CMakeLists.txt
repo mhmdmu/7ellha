@@ -52,6 +52,7 @@ add_library(hellha_core STATIC
   src/db/SqliteCommentRepository.cpp
   src/service/CommentService.cpp
   src/service/HistoryService.cpp
+  src/service/TicketService_status.cpp
 )
 target_include_directories(hellha_core PUBLIC include)
 target_link_libraries(hellha_core PUBLIC sqlite3)
@@ -115,6 +116,7 @@ add_executable(hellha_service_tests
   tests/test_ticket_service_create.cpp
   tests/test_ticket_service_view.cpp
   tests/test_agent_tickets.cpp
+  tests/test_ticket_service_status.cpp
   src/ui/console/ConsoleToolkit.cpp
   tests/test_auth_service.cpp
   tests/test_user_service.cpp

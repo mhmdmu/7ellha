@@ -1,9 +1,11 @@
 #include "hellha/ui/AgentTickets.hpp"
 
 #include <algorithm>
+#include <optional>
 #include <string>
 
 #include "hellha/domain/TicketId.hpp"
+#include "hellha/service/TicketPolicy.hpp"
 
 namespace hellha::ui {
 
@@ -15,11 +17,10 @@ std::string utc(const std::string& t) {
   return t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
 }
 
-// No hotkeys: viewing only. Comment and status actions arrive with their own tickets.
-void showDetail(Toolkit& ui, const domain::Ticket& t, bool unassigned) {
+DetailSpec detailFor(const domain::Ticket& t) {
   DetailSpec d;
   d.title = domain::formatTicketId(t.id) + " - " + t.title;
-  d.subtitle = unassigned ? "Unassigned, read-only" : "";
+  d.subtitle = t.assigneeId ? "" : "Unassigned, read-only";
   d.fields = {{"Status", domain::displayName(t.status)},
               {"Priority", domain::displayName(t.priority)},
               {"Category", t.category},
@@ -28,7 +29,46 @@ void showDetail(Toolkit& ui, const domain::Ticket& t, bool unassigned) {
               {"Created", utc(t.createdAt)},
               {"Updated", utc(t.updatedAt)}};
   d.sections = {{"Description", {{"", t.description}}, "", false}};
-  ui.detail(d);
+  return d;
+}
+
+// Offers 's' only when the policy allows a next status; the service re-checks.
+void showDetail(Toolkit& ui, service::TicketService& tickets, const Session& session,
+                long long id) {
+  for (;;) {
+    const auto actor = session.require();
+    const auto ticket = tickets.get(session, id);
+    if (!actor || !ticket) {
+      ui.flash(Tone::Error, !actor ? actor.error().message : ticket.error().message);
+      return;
+    }
+
+    DetailSpec d = detailFor(ticket.value());
+    std::optional<domain::TicketStatus> next;
+    for (const auto status : domain::kAllStatuses) {
+      if (service::policy::canChangeStatus(actor.value(), ticket.value(), status)) next = status;
+    }
+    std::string label;
+    if (next) {
+      label = std::string("Mark ") + domain::displayName(*next);
+      d.hotkeys = {{'s', label}};
+    }
+
+    const auto result = ui.detail(d);
+    if (result.kind != DetailResult::Kind::Key || result.key != 's' || !next) return;
+
+    ConfirmSpec confirm;
+    confirm.title = label;
+    confirm.message = "This cannot be undone. Continue?";
+    if (!ui.confirm(confirm)) continue;
+
+    const auto changed = tickets.changeStatus(session, id, *next);
+    if (changed) {
+      ui.flash(Tone::Success, std::string("Status changed to ") + domain::displayName(*next) + ".");
+    } else {
+      ui.flash(Tone::Error, changed.error().message);
+    }
+  }
 }
 
 }  // namespace
@@ -60,13 +100,7 @@ void showAgentTickets(Toolkit& ui, service::TicketService& tickets, const Sessio
     if (result.kind != TableResult::Kind::Open) return;
     selected = result.row;
 
-    // get() re-checks visibility, so a ticket given to another agent meanwhile is "not found".
-    const auto ticket = tickets.get(session, list.value()[static_cast<std::size_t>(selected)].id);
-    if (!ticket) {
-      ui.flash(Tone::Error, ticket.error().message);
-      continue;
-    }
-    showDetail(ui, ticket.value(), !ticket.value().assigneeId.has_value());
+    showDetail(ui, tickets, session, list.value()[static_cast<std::size_t>(selected)].id);
   }
 }
 

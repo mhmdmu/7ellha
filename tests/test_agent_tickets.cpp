@@ -84,3 +84,16 @@ HELLHA_TEST(agent_queue_screen_opens_ticket_without_actions) {
   HELLHA_ASSERT(ui.detailsShown.size() == 1);
   HELLHA_ASSERT(ui.detailsShown[0].hotkeys.empty());
 }
+
+HELLHA_TEST(agent_screen_changes_status_after_confirmation) {
+  Fixture f;
+  testfw::FakeToolkit ui;
+  ui.tableAnswers.push_back({ui::TableResult::Kind::Open, 0, 0});
+  ui.detailAnswers.push_back({ui::DetailResult::Kind::Key, 's'});
+  ui.confirmAnswers.push_back(true);
+
+  ui::showAgentTickets(ui, f.service, f.agent, service::TicketListView::Default);
+
+  HELLHA_ASSERT(ui.confirmsShown.size() == 1);
+  HELLHA_ASSERT(f.service.get(f.agent, f.mine).value().status == domain::TicketStatus::InProgress);
+}
