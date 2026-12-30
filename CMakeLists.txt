@@ -65,7 +65,7 @@ target_include_directories(hellha_ui_api PUBLIC include)
 target_compile_options(hellha_ui_api PRIVATE ${HELLHA_WARNINGS})
 
 # Screens and navigation: written only against the toolkit API, so tests link them without a backend.
-add_library(hellha_screens STATIC src/ui/screens/Navigation.cpp src/ui/screens/Comments.cpp src/ui/screens/History.cpp)
+add_library(hellha_screens STATIC src/ui/screens/Navigation.cpp src/ui/screens/Comments.cpp src/ui/screens/History.cpp src/ui/screens/AgentTickets.cpp)
 target_link_libraries(hellha_screens PUBLIC hellha_core hellha_ui_api)
 target_compile_options(hellha_screens PRIVATE ${HELLHA_WARNINGS})
 
@@ -114,6 +114,7 @@ add_executable(hellha_service_tests
   tests/test_ticket_repository.cpp
   tests/test_ticket_service_create.cpp
   tests/test_ticket_service_view.cpp
+  tests/test_agent_tickets.cpp
   src/ui/console/ConsoleToolkit.cpp
   tests/test_auth_service.cpp
   tests/test_user_service.cpp

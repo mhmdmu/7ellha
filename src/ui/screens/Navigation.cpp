@@ -4,6 +4,7 @@
 #include <string>
 
 #include "hellha/domain/Enums.hpp"
+#include "hellha/ui/AgentTickets.hpp"
 
 namespace hellha::ui {
 
@@ -21,10 +22,14 @@ void employeeHome(Toolkit& ui, app::AppContext&, const Session&) {
                {"Find ticket by ID", "e.g. HL-000012", notYet(ui, "Find ticket by ID")}});
 }
 
-void agentHome(Toolkit& ui, app::AppContext&, const Session&) {
+void agentHome(Toolkit& ui, app::AppContext& app, const Session& session) {
+  using View = service::TicketListView;
+  auto open = [&](View view) {
+    return [&ui, &app, &session, view] { showAgentTickets(ui, app.ticketService, session, view); };
+  };
   runHomeMenu(ui, "Support agent home", "",
-              {{"My assigned tickets", "Work these", notYet(ui, "My assigned tickets")},
-               {"Unassigned queue", "Read-only", notYet(ui, "Unassigned queue")},
+              {{"My assigned tickets", "Work these", open(View::Default)},
+               {"Unassigned queue", "Read-only", open(View::UnassignedQueue)},
                {"Find ticket by ID", "e.g. HL-000012", notYet(ui, "Find ticket by ID")}});
 }
 
