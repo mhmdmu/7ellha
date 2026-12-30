@@ -4,7 +4,7 @@
 #include <string>
 
 #include "hellha/domain/Enums.hpp"
-#include "hellha/ui/AgentTickets.hpp"
+#include "hellha/ui/TicketScreens.hpp"
 
 namespace hellha::ui {
 
@@ -15,31 +15,38 @@ std::function<void()> notYet(Toolkit& ui, const std::string& label) {
   return [&ui, label] { ui.flash(Tone::Info, label + ": not available yet."); };
 }
 
-void employeeHome(Toolkit& ui, app::AppContext&, const Session&) {
+using View = service::TicketListView;
+
+std::function<void()> list(Toolkit& ui, app::AppContext& app, const Session& session, View view) {
+  return [&ui, &app, &session, view] { showTicketList(ui, app, session, view); };
+}
+
+std::function<void()> find(Toolkit& ui, app::AppContext& app, const Session& session) {
+  return [&ui, &app, &session] { findTicketById(ui, app, session); };
+}
+
+void employeeHome(Toolkit& ui, app::AppContext& app, const Session& session) {
   runHomeMenu(ui, "Employee home", "",
               {{"Create ticket", "Report a new IT issue", notYet(ui, "Create ticket")},
-               {"My tickets", "Track progress and comments", notYet(ui, "My tickets")},
-               {"Find ticket by ID", "e.g. HL-000012", notYet(ui, "Find ticket by ID")}});
+               {"My tickets", "Track progress and comments", list(ui, app, session, View::Default)},
+               {"Find ticket by ID", "e.g. HL-000012", find(ui, app, session)}});
 }
 
 void agentHome(Toolkit& ui, app::AppContext& app, const Session& session) {
-  using View = service::TicketListView;
-  auto open = [&](View view) {
-    return [&ui, &app, &session, view] { showAgentTickets(ui, app.ticketService, session, view); };
-  };
   runHomeMenu(ui, "Support agent home", "",
-              {{"My assigned tickets", "Work these", open(View::Default)},
-               {"Unassigned queue", "Read-only", open(View::UnassignedQueue)},
-               {"Find ticket by ID", "e.g. HL-000012", notYet(ui, "Find ticket by ID")}});
+              {{"My assigned tickets", "Work these", list(ui, app, session, View::Default)},
+               {"Unassigned queue", "Read-only", list(ui, app, session, View::UnassignedQueue)},
+               {"Find ticket by ID", "e.g. HL-000012", find(ui, app, session)}});
 }
 
 // TODO(dashboard ticket): fill MenuSpec::stats from app.dashboardService.counts(session) on every
 // showing (BR-23, US-13).
-void adminHome(Toolkit& ui, app::AppContext&, const Session&) {
-  runHomeMenu(ui, "Administrator dashboard", "",
-              {{"All tickets", "Assign, set priority, close", notYet(ui, "All tickets")},
-               {"Find ticket by ID", "e.g. HL-000012", notYet(ui, "Find ticket by ID")},
-               {"Manage users", "Create, deactivate, reactivate", notYet(ui, "Manage users")}});
+void adminHome(Toolkit& ui, app::AppContext& app, const Session& session) {
+  runHomeMenu(
+      ui, "Administrator dashboard", "",
+      {{"All tickets", "Assign, set priority, close", list(ui, app, session, View::Default)},
+       {"Find ticket by ID", "e.g. HL-000012", find(ui, app, session)},
+       {"Manage users", "Create, deactivate, reactivate", notYet(ui, "Manage users")}});
 }
 
 FormSpec loginForm() {

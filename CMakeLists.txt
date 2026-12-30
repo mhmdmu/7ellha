@@ -55,6 +55,7 @@ add_library(hellha_core STATIC
   src/service/CommentService.cpp
   src/service/HistoryService.cpp
   src/service/TicketService_status.cpp
+  src/service/TicketService_search.cpp
 )
 target_include_directories(hellha_core PUBLIC include)
 target_link_libraries(hellha_core PUBLIC sqlite3)
@@ -72,7 +73,7 @@ add_library(hellha_screens STATIC
   src/ui/screens/Navigation.cpp
   src/ui/screens/Comments.cpp
   src/ui/screens/History.cpp
-  src/ui/screens/AgentTickets.cpp
+  src/ui/screens/TicketScreens.cpp
 )
 target_link_libraries(hellha_screens PUBLIC hellha_core hellha_ui_api)
 target_compile_options(hellha_screens PRIVATE ${HELLHA_WARNINGS})
@@ -123,8 +124,9 @@ add_executable(hellha_service_tests
   tests/test_ticket_service_create.cpp
   tests/test_ticket_service_assign.cpp
   tests/test_ticket_service_view.cpp
-  tests/test_agent_tickets.cpp
+  tests/test_ticket_screens.cpp
   tests/test_ticket_service_status.cpp
+  tests/test_ticket_search.cpp
   src/ui/console/ConsoleToolkit.cpp
   tests/test_auth_service.cpp
   tests/test_user_service.cpp
