@@ -2,6 +2,7 @@
 
 #include "Placeholders.hpp"
 #include "hellha/core/Sha256PasswordHasher.hpp"
+#include "hellha/db/SqliteCommentRepository.hpp"
 #include "hellha/db/SqliteHistoryRepository.hpp"
 #include "hellha/db/SqliteTicketRepository.hpp"
 #include "hellha/db/SqliteTransactionRunner.hpp"
@@ -16,7 +17,7 @@ AppContext::AppContext(const std::string& dbPath)
       hasher(std::make_unique<Sha256PasswordHasher>()),
       users(std::make_unique<db::SqliteUserRepository>(db)),
       tickets(std::make_unique<db::SqliteTicketRepository>(db)),
-      comments(std::make_unique<placeholder::PlaceholderComments>()),
+      comments(std::make_unique<db::SqliteCommentRepository>(db)),
       history(std::make_unique<db::SqliteHistoryRepository>(db)),
       tx(std::make_unique<db::SqliteTransactionRunner>(db)),
       auth(*users, *hasher),
