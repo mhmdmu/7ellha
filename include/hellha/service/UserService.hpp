@@ -31,6 +31,11 @@ class UserService {
   // even if its owner is deactivated (BR-33 -> Conflict). Role is fixed from now on (BR-17).
   Result<domain::User> createUser(const Session& session, const NewUserRequest& request);
 
+  // One-time bootstrap for the first administrator (BR-21, BR-31): no session, Conflict unless the
+  // users table is empty. Same validation and hashing as createUser; the role is always
+  // Administrator.
+  Result<domain::User> createInitialAdmin(const NewUserRequest& request);
+
   Result<std::vector<domain::User>> listUsers(const Session& session);
 
   // The assignment screen's picker: active Support Agents only (BR-04, US-06).

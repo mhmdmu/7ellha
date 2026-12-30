@@ -1,6 +1,7 @@
 #include "hellha/app/AppContext.hpp"
 
 #include "Placeholders.hpp"
+#include "hellha/app/SeedData.hpp"
 #include "hellha/core/Sha256PasswordHasher.hpp"
 #include "hellha/db/SqliteCommentRepository.hpp"
 #include "hellha/db/SqliteHistoryRepository.hpp"
@@ -27,7 +28,7 @@ AppContext::AppContext(const std::string& dbPath)
       historyService(*tickets, *history),
       dashboardService(*tickets) {
   db.apply_schema_file(HELLHA_SCHEMA_PATH);
-  placeholder::seedDemoUsersIfEmpty(*users, *hasher);
+  if (users->listAll().empty()) seedDemoData(*users, *tickets, *history, *tx, *hasher);  // BR-21
   // Becomes: login = [this](Session& s, const std::string& e, const std::string& p) {
   //   return auth.login(s, e, p); };   logout = [this](Session& s) { auth.logout(s); };
   login = [this](Session& s, const std::string& e, const std::string& p) {

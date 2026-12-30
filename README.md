@@ -38,18 +38,30 @@ cmake -S . -B build -DHELLHA_USE_FTXUI=OFF
 
 `scripts/dev.sh run` starts the app. It keeps its data in `hellha.db` in the current folder.
 
-Demo accounts (placeholder, until SeedData and `--reset-demo` land): when `hellha.db` has no users, the app
-creates these on first start. Password for all of them: `demo1234`.
+Demo data comes from the C++ SeedData (`src/app/SeedData.cpp`, PRD Section 17). It runs through the real
+services when `hellha.db` has no users, so the first start is already seeded. To start over from the same
+data, run `scripts/dev.sh run -- --reset-demo` (or `hellha --reset-demo`): it
+deletes `hellha.db`, seeds it again, then starts the app. Password for every account: `demo1234`.
 
-| Email | Role |
-|---|---|
-| `admin_demo@hellha.local` | Administrator |
-| `agent_demo@hellha.local` | Support Agent |
-| `employee_a@hellha.local` | Employee |
-| `agent_inactive@hellha.local` | Support Agent, deactivated (cannot log in) |
+| Name | Email | Role | PRD key |
+|---|---|---|---|
+| Mohammad | `mohammad@hellha.local` | Administrator (first admin, `createInitialAdmin`) | admin_demo |
+| Ali | `ali@hellha.local` | Support Agent | agent_demo |
+| Ehab | `ehab@hellha.local` | Support Agent | agent_b |
+| Ahmed | `ahmed@hellha.local` | Support Agent, deactivated (cannot log in) | agent_inactive |
+| Reham | `reham@hellha.local` | Employee | employee_a |
+| Habiba | `habiba@hellha.local` | Employee | employee_b |
 
-Wiring lives in `src/app/AppContext.cpp`; temporary placeholders are in `src/app/Placeholders.hpp`, which is
-deleted once AuthService, SystemClock, SeedData and the ticket repositories are merged.
+| Ticket | Creator | Assignee | Status |
+|---|---|---|---|
+| HL-000001 | Habiba | - | Open |
+| HL-000002, HL-000003, HL-000005 | Reham | - | Open |
+| HL-000004, HL-000006 | Reham | Ali | Open |
+| HL-000007 | Reham | Ali | In Progress |
+| HL-000008 | Reham | Ali | Resolved |
+
+The next ticket created is HL-000009. Wiring lives in `src/app/AppContext.cpp`; the remaining temporary
+placeholders (login and clock) are in `src/app/Placeholders.hpp`.
 
 ## Layout
 

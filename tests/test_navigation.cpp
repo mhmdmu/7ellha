@@ -5,6 +5,7 @@
 #include "FakeToolkit.hpp"
 #include "TestFramework.hpp"
 #include "hellha/app/AppContext.hpp"
+#include "hellha/app/SeedData.hpp"
 #include "hellha/ui/Navigation.hpp"
 
 using namespace hellha;
@@ -12,7 +13,7 @@ using namespace hellha::ui;
 using testfw::FakeToolkit;
 
 namespace {
-const char* const kPassword = "demo1234";  // placeholder demo accounts (src/app/Placeholders.hpp)
+const char* const kPassword = app::kDemoPassword;  // seed accounts (hellha/app/SeedData.hpp)
 
 FormValues creds(const std::string& email, const std::string& password = kPassword) {
   return FormValues{{"email", email}, {"password", password}};
@@ -47,30 +48,30 @@ void assertHome(const FakeToolkit& ui, const std::string& title,
 
 // FR-01, FR-03, US-01, TC-01
 HELLHA_TEST(nav_employee_login_reaches_employee_home) {
-  auto ui = loginAndLeave("employee_a@hellha.local");
+  auto ui = loginAndLeave("reham@hellha.local");
   assertHome(ui, "Employee home", {"Create ticket", "My tickets", "Find ticket by ID", "Log out"},
-             "employee_a \xC2\xB7 Employee");
+             "Reham \xC2\xB7 Employee");
 }
 
 // FR-01, FR-03, US-01, TC-01
 HELLHA_TEST(nav_agent_login_reaches_agent_home) {
-  auto ui = loginAndLeave("agent_demo@hellha.local");
+  auto ui = loginAndLeave("ali@hellha.local");
   assertHome(ui, "Support agent home",
              {"My assigned tickets", "Unassigned queue", "Find ticket by ID", "Log out"},
-             "agent_demo \xC2\xB7 Support Agent");
+             "Ali \xC2\xB7 Support Agent");
 }
 
 // FR-01, FR-03, US-01, TC-01
 HELLHA_TEST(nav_admin_login_reaches_admin_dashboard) {
-  auto ui = loginAndLeave("admin_demo@hellha.local");
+  auto ui = loginAndLeave("mohammad@hellha.local");
   assertHome(ui, "Administrator dashboard",
              {"All tickets", "Find ticket by ID", "Manage users", "Log out"},
-             "admin_demo \xC2\xB7 Administrator");
+             "Mohammad \xC2\xB7 Administrator");
 }
 
 // BR-33: email is trimmed and case-insensitive at login
 HELLHA_TEST(nav_login_email_is_normalized) {
-  auto ui = loginAndLeave("  Employee_A@HellHa.Local ");
+  auto ui = loginAndLeave("  Reham@HellHa.Local ");
   HELLHA_ASSERT(ui.menusShown.size() == 1 && ui.menusShown[0].title == "Employee home");
 }
 
@@ -78,9 +79,9 @@ HELLHA_TEST(nav_login_email_is_normalized) {
 HELLHA_TEST(nav_invalid_login_shows_generic_error_and_no_session) {
   FakeToolkit ui;
   auto app = app::makeAppContext(":memory:");
-  ui.formAnswers.push_back(creds("employee_a@hellha.local", "wrong-password"));
+  ui.formAnswers.push_back(creds("reham@hellha.local", "wrong-password"));
   ui.formAnswers.push_back(creds("nobody@hellha.local"));
-  ui.formAnswers.push_back(creds("agent_inactive@hellha.local"));
+  ui.formAnswers.push_back(creds("ahmed@hellha.local"));
   HELLHA_ASSERT(runApp(ui, *app) == 0);
 
   HELLHA_ASSERT(ui.menusShown.empty());  // never reached a home
@@ -96,8 +97,8 @@ HELLHA_TEST(nav_invalid_login_shows_generic_error_and_no_session) {
 HELLHA_TEST(nav_esc_and_log_out_return_to_login) {
   FakeToolkit ui;
   auto app = app::makeAppContext(":memory:");
-  ui.formAnswers.push_back(creds("employee_a@hellha.local"));
-  ui.formAnswers.push_back(creds("admin_demo@hellha.local"));
+  ui.formAnswers.push_back(creds("reham@hellha.local"));
+  ui.formAnswers.push_back(creds("mohammad@hellha.local"));
   ui.menuAnswers.push_back(std::nullopt);  // Esc on employee home
   ui.menuAnswers.push_back(3);             // "Log out" on admin home
   HELLHA_ASSERT(runApp(ui, *app) == 0);
@@ -116,7 +117,7 @@ HELLHA_TEST(nav_esc_and_log_out_return_to_login) {
 HELLHA_TEST(nav_unbuilt_item_flashes_info_and_returns_to_same_item) {
   FakeToolkit ui;
   auto app = app::makeAppContext(":memory:");
-  ui.formAnswers.push_back(creds("agent_demo@hellha.local"));
+  ui.formAnswers.push_back(creds("ali@hellha.local"));
   ui.menuAnswers.push_back(2);  // Find ticket by ID (not built yet)
   HELLHA_ASSERT(runApp(ui, *app) == 0);
 

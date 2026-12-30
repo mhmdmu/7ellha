@@ -44,11 +44,13 @@ add_library(hellha_core STATIC
   src/core/Sha256PasswordHasher.cpp
   src/db/SqliteUserRepository.cpp
   src/app/AppContext.cpp
+  src/app/SeedData.cpp
   src/db/SqliteHistoryRepository.cpp
   src/db/SqliteTicketRepository.cpp
   src/service/AuthService.cpp
   src/service/UserService.cpp
   src/service/TicketService_create.cpp
+  src/service/TicketService_assign.cpp
   src/db/SqliteCommentRepository.cpp
   src/service/CommentService.cpp
   src/service/HistoryService.cpp
@@ -119,12 +121,14 @@ add_executable(hellha_service_tests
   tests/test_history_repository.cpp
   tests/test_ticket_repository.cpp
   tests/test_ticket_service_create.cpp
+  tests/test_ticket_service_assign.cpp
   tests/test_ticket_service_view.cpp
   tests/test_agent_tickets.cpp
   tests/test_ticket_service_status.cpp
   src/ui/console/ConsoleToolkit.cpp
   tests/test_auth_service.cpp
   tests/test_user_service.cpp
+  tests/test_seed_data.cpp
   tests/test_comment_service.cpp
   tests/test_history_service.cpp
 )
