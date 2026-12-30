@@ -3,13 +3,12 @@
 // PLACEHOLDERS (temporary). DELETE THIS FILE once the real implementations are merged.
 //
 // Users already use the real SqliteUserRepository + Sha256PasswordHasher (HLH-17). Still missing:
-// AuthService::login/logout, SystemClock, SeedData and the ticket/comment/history repositories.
+// AuthService::login/logout, SystemClock, SeedData and the ticket/history repositories.
 // These placeholders let the app start and route every role to its home menu (HLH-14). Each one is
 // replaced in src/app/AppContext.cpp as its owner's PR lands:
 //   placeholderLogin / placeholderLogout      -> AuthService::login / logout          (Habiba)
 //   seedDemoUsersIfEmpty                      -> SeedData (hellha --reset-demo)
 //   PlaceholderClock                          -> SystemClock                          (Mohammad)
-//   PlaceholderComments                       -> SqliteCommentRepository
 //
 // Demo accounts, written to an empty database on first start (all with password "demo1234"):
 //   admin_demo@hellha.local      Administrator
@@ -28,7 +27,6 @@
 #include "hellha/core/PasswordHasher.hpp"
 #include "hellha/core/Result.hpp"
 #include "hellha/core/Session.hpp"
-#include "hellha/repo/ICommentRepository.hpp"
 #include "hellha/repo/IHistoryRepository.hpp"
 #include "hellha/repo/ITicketRepository.hpp"
 #include "hellha/repo/ITransactionRunner.hpp"
@@ -64,10 +62,6 @@ inline void seedDemoUsersIfEmpty(repo::IUserRepository& users, const IPasswordHa
   }
 }
 
-struct PlaceholderComments final : repo::ICommentRepository {
-  domain::Comment insert(const domain::NewComment&) override { return {}; }
-  std::vector<domain::Comment> listForTicket(long long) const override { return {}; }
-};
 // Same contract as AuthService::login: BR-33 normalization, one generic error for every failure
 // (FR-02), deactivated accounts rejected (BR-19), session untouched on failure.
 inline Result<Actor> placeholderLogin(const repo::IUserRepository& users,
