@@ -117,17 +117,17 @@ HELLHA_TEST(nav_esc_and_log_out_return_to_login) {
 HELLHA_TEST(nav_unbuilt_item_flashes_info_and_returns_to_same_item) {
   FakeToolkit ui;
   auto app = app::makeAppContext(":memory:");
-  ui.formAnswers.push_back(creds("ali@hellha.local"));
-  ui.menuAnswers.push_back(2);  // Find ticket by ID (not built yet)
+  ui.formAnswers.push_back(creds("mohammad@hellha.local"));
+  ui.menuAnswers.push_back(2);  // Manage users (not built yet)
   HELLHA_ASSERT(runApp(ui, *app) == 0);
 
   HELLHA_ASSERT(ui.menusShown.size() == 2);
   HELLHA_ASSERT(ui.menusShown[0].selected == 0);
   HELLHA_ASSERT(ui.menusShown[1].selected == 2);
-  HELLHA_ASSERT(ui.menusShown[1].title == "Support agent home");
+  HELLHA_ASSERT(ui.menusShown[1].title == "Administrator dashboard");
   const auto& banner = ui.bannersSeen[2];
   HELLHA_ASSERT(banner && banner->tone == Tone::Info);
-  HELLHA_ASSERT(banner->text.find("Find ticket by ID") != std::string::npos);
+  HELLHA_ASSERT(banner->text.find("Manage users") != std::string::npos);
 }
 
 // NFR-01: every home is built by the same helper, so "Log out" is always the last item
