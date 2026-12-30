@@ -6,16 +6,11 @@
 
 #include "hellha/domain/TicketId.hpp"
 #include "hellha/service/TicketPolicy.hpp"
+#include "hellha/ui/Time.hpp"
 
 namespace hellha::ui {
 
 namespace {
-
-// "2027-01-02T09:30:00Z" -> "2027-01-02 09:30 UTC" (BR-27)
-std::string utc(const std::string& t) {
-  if (t.size() < 16) return t;
-  return t.substr(0, 10) + " " + t.substr(11, 5) + " UTC";
-}
 
 DetailSpec detailFor(const domain::Ticket& t) {
   DetailSpec d;
@@ -26,8 +21,8 @@ DetailSpec detailFor(const domain::Ticket& t) {
               {"Category", t.category},
               {"Created by", t.creatorName},
               {"Assignee", t.assigneeName.value_or("Unassigned")},
-              {"Created", utc(t.createdAt)},
-              {"Updated", utc(t.updatedAt)}};
+              {"Created", displayTime(t.createdAt)},
+              {"Updated", displayTime(t.updatedAt)}};
   d.sections = {{"Description", {{"", t.description}}, "", false}};
   return d;
 }

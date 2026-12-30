@@ -3,7 +3,7 @@
 // PLACEHOLDERS (temporary). DELETE THIS FILE once the real implementations are merged.
 //
 // Users already use the real SqliteUserRepository + Sha256PasswordHasher (HLH-17). Still missing:
-// AuthService::login/logout, SystemClock, SeedData and the ticket/history repositories.
+// AuthService::login/logout, SystemClock and SeedData.
 // These placeholders let the app start and route every role to its home menu (HLH-14). Each one is
 // replaced in src/app/AppContext.cpp as its owner's PR lands:
 //   placeholderLogin / placeholderLogout      -> AuthService::login / logout          (Habiba)

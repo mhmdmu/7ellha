@@ -69,3 +69,33 @@ HELLHA_TEST(list_returns_only_the_employees_own_tickets) {
   HELLHA_ASSERT(!queue.ok());
   HELLHA_ASSERT(queue.error().code == ErrorCode::PermissionDenied);
 }
+
+// BR-09, BR-11, BR-26: agents see their tickets and the unassigned queue; admins see all.
+HELLHA_TEST(get_and_list_scope_for_agent_and_admin) {
+  Fixture f;
+  f.database.exec(
+      "INSERT INTO users(name,email,password_hash,salt,role,created_at) VALUES"
+      "('G1','g1@example.com','h','s','SupportAgent','2027-01-01T08:00:00Z'),"
+      "('G2','g2@example.com','h','s','SupportAgent','2027-01-01T08:00:00Z'),"
+      "('Ad','ad@example.com','h','s','Administrator','2027-01-01T08:00:00Z');");
+  Session agent;
+  agent.start({3, "G1", "g1@example.com", domain::Role::SupportAgent});
+  Session admin;
+  admin.start({5, "Ad", "ad@example.com", domain::Role::Administrator});
+  f.tickets.updateAssignee(f.firstTicket, 3, "2027-01-02T10:00:00Z");
+  f.tickets.updateAssignee(f.secondTicket, 4, "2027-01-02T10:00:00Z");
+  const long long unassigned = f.service.create(f.first, {"Open", "d", "c"}).value().id;
+
+  const auto mine = f.service.list(agent, service::TicketListView::Default, {});
+  const auto queue = f.service.list(agent, service::TicketListView::UnassignedQueue, {});
+  HELLHA_ASSERT(mine.ok() && mine.value().size() == 1 && mine.value()[0].id == f.firstTicket);
+  HELLHA_ASSERT(queue.ok() && queue.value().size() == 1 && queue.value()[0].id == unassigned);
+  HELLHA_ASSERT(f.service.get(agent, unassigned).ok());
+  HELLHA_ASSERT(f.service.get(agent, f.secondTicket).error().code == ErrorCode::NotFound);
+
+  const auto all = f.service.list(admin, service::TicketListView::Default, {});
+  const auto adminQueue = f.service.list(admin, service::TicketListView::UnassignedQueue, {});
+  HELLHA_ASSERT(all.ok() && all.value().size() == 3);
+  HELLHA_ASSERT(adminQueue.ok() && adminQueue.value().size() == 1);
+  HELLHA_ASSERT(f.service.get(admin, f.secondTicket).ok());
+}
