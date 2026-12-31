@@ -3,11 +3,10 @@
 // PLACEHOLDERS (temporary). DELETE THIS FILE once the real implementations are merged.
 //
 // Users already use the real SqliteUserRepository + Sha256PasswordHasher (HLH-17). Still missing:
-// AuthService::login/logout and SystemClock.
+// AuthService::login/logout.
 // These placeholders let the app start and route every role to its home menu (HLH-14). Each one is
 // replaced in src/app/AppContext.cpp as its owner's PR lands:
 //   placeholderLogin / placeholderLogout      -> AuthService::login / logout          (Habiba)
-//   PlaceholderClock                          -> SystemClock                          (Mohammad)
 //
 // Demo accounts and tickets come from the real SeedData (include/hellha/app/SeedData.hpp).
 // =================================================================================================
@@ -18,7 +17,6 @@
 #include <string>
 #include <vector>
 
-#include "hellha/core/Clock.hpp"
 #include "hellha/core/PasswordHasher.hpp"
 #include "hellha/core/Result.hpp"
 #include "hellha/core/Session.hpp"
@@ -28,13 +26,6 @@
 #include "hellha/repo/IUserRepository.hpp"
 
 namespace hellha::app::placeholder {
-
-inline const char* const kSeedTime = "2026-12-15T09:00:00Z";
-
-class PlaceholderClock final : public Clock {
- public:
-  Timestamp nowUtc() const override { return kSeedTime; }
-};
 
 // Same contract as AuthService::login: BR-33 normalization, one generic error for every failure
 // (FR-02), deactivated accounts rejected (BR-19), session untouched on failure.

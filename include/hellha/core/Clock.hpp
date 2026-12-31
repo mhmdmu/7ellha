@@ -1,6 +1,7 @@
 #pragma once
 // All time goes through Clock so SeedData and tests are deterministic (BR-21, BR-27).
 // Timestamps are UTC ISO-8601 text, e.g. "2027-01-02T09:30:00Z". Never convert to local time.
+#include <ctime>
 #include <string>
 #include <utility>
 
@@ -25,7 +26,13 @@ class FixedClock final : public Clock {
   Timestamp now_;
 };
 
-// TODO(owner: Mohammad): SystemClock (reads the real UTC time) lands with the first service that
-// needs it. It is deliberately not part of this PR: it needs a portable gmtime and a test.
+// Formats seconds since the Unix epoch as UTC ISO-8601 text, e.g. "2023-11-14T22:13:20Z".
+Timestamp formatUtc(std::time_t secondsSinceEpoch);
+
+// The real clock the application uses: the current UTC time, to the second.
+class SystemClock final : public Clock {
+ public:
+  Timestamp nowUtc() const override;
+};
 
 }  // namespace hellha
