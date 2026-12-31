@@ -130,6 +130,7 @@ add_executable(hellha_service_tests
   src/ui/console/ConsoleToolkit.cpp
   tests/test_auth_service.cpp
   tests/test_user_service.cpp
+  tests/test_perf_nfr02.cpp
   tests/test_seed_data.cpp
   tests/test_comment_service.cpp
   tests/test_history_service.cpp
