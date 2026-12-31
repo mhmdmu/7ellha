@@ -39,14 +39,29 @@ void agentHome(Toolkit& ui, app::AppContext& app, const Session& session) {
                {"Find ticket by ID", "e.g. HL-000012", find(ui, app, session)}});
 }
 
-// TODO(dashboard ticket): fill MenuSpec::stats from app.dashboardService.counts(session) on every
-// showing (BR-23, US-13).
+// Dashboard cards (FR-19, BR-23, US-13), read again from the database every time the home menu is
+// shown, so a change made from the menu shows up when the admin comes back.
+std::vector<Stat> dashboardStats(Toolkit& ui, app::AppContext& app, const Session& session) {
+  const auto result = app.dashboardService.counts(session);
+  if (!result.ok()) {
+    ui.flash(Tone::Error, result.error().message);
+    return {};
+  }
+  const auto& c = result.value();
+  return {{"Open", std::to_string(c.open), Emphasis::Info},
+          {"In Progress", std::to_string(c.inProgress), Emphasis::Warn},
+          {"Resolved", std::to_string(c.resolved), Emphasis::Good},
+          {"Closed", std::to_string(c.closed), Emphasis::Muted},
+          {"! Critical", std::to_string(c.criticalNotClosed), Emphasis::Bad, "not closed"}};
+}
+
 void adminHome(Toolkit& ui, app::AppContext& app, const Session& session) {
   runHomeMenu(
-      ui, "Administrator dashboard", "",
+      ui, "Administrator dashboard", "Counts refresh every time this screen is shown",
       {{"All tickets", "Assign, set priority, close", list(ui, app, session, View::Default)},
        {"Find ticket by ID", "e.g. HL-000012", find(ui, app, session)},
-       {"Manage users", "Create, deactivate, reactivate", notYet(ui, "Manage users")}});
+       {"Manage users", "Create, deactivate, reactivate", notYet(ui, "Manage users")}},
+      [&ui, &app, &session] { return dashboardStats(ui, app, session); });
 }
 
 FormSpec loginForm() {
@@ -63,7 +78,8 @@ FormSpec loginForm() {
 }  // namespace
 
 void runHomeMenu(Toolkit& ui, const std::string& title, const std::string& subtitle,
-                 const std::vector<HomeItem>& items) {
+                 const std::vector<HomeItem>& items,
+                 const std::function<std::vector<Stat>()>& stats) {
   MenuSpec spec;
   spec.title = title;
   spec.subtitle = subtitle;
@@ -72,6 +88,7 @@ void runHomeMenu(Toolkit& ui, const std::string& title, const std::string& subti
   const int logoutIndex = static_cast<int>(items.size());
 
   for (;;) {
+    if (stats) spec.stats = stats();
     const auto choice = ui.menu(spec);
     if (!choice || *choice == logoutIndex) return;  // Esc = log out (SCR-03)
     items[static_cast<std::size_t>(*choice)].action();

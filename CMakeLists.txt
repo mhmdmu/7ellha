@@ -54,6 +54,7 @@ add_library(hellha_core STATIC
   src/db/SqliteCommentRepository.cpp
   src/service/CommentService.cpp
   src/service/HistoryService.cpp
+  src/service/DashboardService.cpp
   src/service/TicketService_status.cpp
   src/service/TicketService_search.cpp
 )
@@ -134,6 +135,7 @@ add_executable(hellha_service_tests
   tests/test_seed_data.cpp
   tests/test_comment_service.cpp
   tests/test_history_service.cpp
+  tests/test_dashboard.cpp
 )
 target_include_directories(hellha_service_tests PRIVATE tests src/ui)
 target_link_libraries(hellha_service_tests PRIVATE hellha_screens hellha_core hellha_ui_api)

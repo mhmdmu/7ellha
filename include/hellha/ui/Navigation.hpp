@@ -18,8 +18,10 @@ struct HomeItem {
 
 // Shows `items` plus a final "Log out" item. Esc or "Log out" returns (the caller logs out).
 // After an action the menu comes back with the cursor on the same item.
+// `stats`, if given, is called before every showing to fill the stats strip (US-13).
 void runHomeMenu(Toolkit& ui, const std::string& title, const std::string& subtitle,
-                 const std::vector<HomeItem>& items);
+                 const std::vector<HomeItem>& items,
+                 const std::function<std::vector<Stat>()>& stats = {});
 
 // Login form until Esc (= quit); each successful login goes to the role's home (US-01), and
 // leaving the home logs out and returns to the login form (FR-21). Returns the exit code.
