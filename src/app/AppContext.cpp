@@ -14,7 +14,7 @@ namespace hellha::app {
 // Swap each placeholder::* for the real class here as its PR lands (see Placeholders.hpp).
 AppContext::AppContext(const std::string& dbPath)
     : db(dbPath),
-      clock(std::make_unique<placeholder::PlaceholderClock>()),
+      clock(std::make_unique<SystemClock>()),
       hasher(std::make_unique<Sha256PasswordHasher>()),
       users(std::make_unique<db::SqliteUserRepository>(db)),
       tickets(std::make_unique<db::SqliteTicketRepository>(db)),

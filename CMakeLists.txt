@@ -42,6 +42,7 @@ add_library(hellha_core STATIC
   src/db/Database.cpp
   src/db/SqliteTransactionRunner.cpp
   src/core/Sha256PasswordHasher.cpp
+  src/core/SystemClock.cpp
   src/db/SqliteUserRepository.cpp
   src/app/AppContext.cpp
   src/app/SeedData.cpp
@@ -118,6 +119,7 @@ add_executable(hellha_service_tests
   tests/test_ui_toolkit.cpp
   tests/test_console_toolkit.cpp
   tests/test_ticket_id.cpp
+  tests/test_clock.cpp
   tests/test_contracts.cpp
   tests/test_ticket_policy.cpp
   tests/test_history_repository.cpp
