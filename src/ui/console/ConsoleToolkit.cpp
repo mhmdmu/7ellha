@@ -165,11 +165,18 @@ TableResult ConsoleToolkit::table(const TableSpec& spec) {
   // spec.selected.
   const int defaultRow = n > 0 ? std::clamp(spec.selected, 0, n - 1) : -1;
   for (;;) {
-    out_ << "Row number to open";
-    for (const auto& h : spec.hotkeys) out_ << ", '" << h.key << "' " << h.label;
+    const char* sep = "";
+    if (spec.openable) {
+      out_ << "Row number to open";
+      sep = ", ";
+    }
+    for (const auto& h : spec.hotkeys) {
+      out_ << sep << "'" << h.key << "' " << h.label;
+      sep = ", ";
+    }
     if (!spec.hotkeys.empty() && n > 0)
       out_ << " (add a row number to act on it, e.g. '" << spec.hotkeys[0].key << " 3')";
-    out_ << ", 0 = back: ";
+    out_ << sep << "0 = back: ";
     std::string line;
     TableResult r;
     if (!readLine(line)) return r;
@@ -177,7 +184,7 @@ TableResult ConsoleToolkit::table(const TableSpec& spec) {
     int v = 0;
     if (parseInt(cmd, v)) {
       if (v == 0) return r;
-      if (v >= 1 && v <= n) {
+      if (spec.openable && v >= 1 && v <= n) {
         r.kind = TableResult::Kind::Open;
         r.row = v - 1;
         return r;

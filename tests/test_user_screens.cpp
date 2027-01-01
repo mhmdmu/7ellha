@@ -60,7 +60,9 @@ HELLHA_TEST(users_table_lists_every_account) {
   const auto& table = f.ui.tablesShown[0];
   HELLHA_ASSERT(table.title == "Users");
   HELLHA_ASSERT(table.subtitle == "6 accounts");
-  HELLHA_ASSERT(table.columns.size() == 4);
+  HELLHA_ASSERT(table.columns.size() == 5);
+  HELLHA_ASSERT(table.columns[0].title == "Name" && table.rows[0][0].text == "Mohammad");
+  HELLHA_ASSERT(!table.openable);  // no user detail screen, so Enter is not offered
   HELLHA_ASSERT(table.rows.size() == 6);
   HELLHA_ASSERT(table.hotkeys.size() == 3);
 }
@@ -165,14 +167,4 @@ HELLHA_TEST(reactivate_brings_back_a_deactivated_account) {
   HELLHA_ASSERT(ahmed && ahmed->active && ahmed->role == domain::Role::SupportAgent);
   // Screens shown: table, table.
   HELLHA_ASSERT(f.ui.bannersSeen[1] && f.ui.bannersSeen[1]->tone == Tone::Success);
-}
-
-// Enter does nothing (no detail screen), but the cursor stays on the row.
-HELLHA_TEST(enter_on_a_row_keeps_the_cursor_there) {
-  Fixture f;
-  f.ui.tableAnswers.push_back({TableResult::Kind::Open, 4, 0});  // Reham
-  showUserList(f.ui, *f.app, f.session);
-
-  HELLHA_ASSERT(f.ui.tablesShown.size() == 2);
-  HELLHA_ASSERT(f.ui.tablesShown[1].selected == 4);
 }

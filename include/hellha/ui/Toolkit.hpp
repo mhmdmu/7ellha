@@ -149,7 +149,8 @@ struct TableSpec {
   std::vector<Row> rows;
   std::vector<Hotkey> hotkeys;  // extra actions, e.g. {'n',"New ticket"}
   std::string emptyMessage = "Nothing to show.";
-  int selected = 0;  // initial row (restore it after returning from a detail screen)
+  int selected = 0;      // initial row (restore it after returning from a detail screen)
+  bool openable = true;  // false = no detail screen: Enter does nothing and is not offered
 };
 
 struct TableResult {

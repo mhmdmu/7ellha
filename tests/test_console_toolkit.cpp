@@ -40,6 +40,19 @@ HELLHA_TEST(ui_console_table_hotkey_on_empty_table_returns_row_minus_one) {
   HELLHA_ASSERT(r.kind == TableResult::Kind::Key && r.row == -1);
 }
 
+// A table with no detail screen does not offer "open" and ignores a bare row number.
+HELLHA_TEST(ui_console_table_not_openable_rejects_a_row_number) {
+  std::istringstream in("2\nn 2\n");
+  std::ostringstream out;
+  ConsoleToolkit ui(in, out);
+  TableSpec t = twoRows();
+  t.openable = false;
+  const TableResult r = ui.table(t);
+  HELLHA_ASSERT(r.kind == TableResult::Kind::Key && r.key == 'n' && r.row == 1);
+  HELLHA_ASSERT(out.str().find("Row number to open") == std::string::npos);
+  HELLHA_ASSERT(out.str().find("Not a valid choice.") != std::string::npos);
+}
+
 HELLHA_TEST(
     ui_console_form_preserves_trailing_spaces) {  // trimming is a service rule, not a UI rule
   std::istringstream in("a@x.com\nsecret  \n");

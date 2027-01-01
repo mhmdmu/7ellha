@@ -202,6 +202,7 @@ TableResult Toolkit::table(const TableSpec& spec);
 | `hotkeys` | `std::vector<Hotkey>` | empty | Extra actions, e.g. `{'n', "New ticket"}`. Shown in the footer |
 | `emptyMessage` | `std::string` | `"Nothing to show."` | Shown when `rows` is empty |
 | `selected` | `int` | `0` | Row highlighted at start. Pass the last row back in after returning from a detail screen |
+| `openable` | `bool` | `true` | `false` when rows have no detail screen (e.g. Users): Enter does nothing and the footer does not offer "Open" |
 
 `Cell`: `Cell("text")` or `Cell(text, Emphasis)`. A plain string converts to a `Cell` automatically, so a row can mix both:
 `t.rows.push_back({formatTicketId(id), title, Cell(status, Emphasis::Info), priority});`
