@@ -9,6 +9,10 @@ Result<domain::Ticket> TicketService::assign(const Session& session, long long t
   auto actor = session.require();
   if (!actor) return actor.error();
 
+  if (ticketId <= 0) {
+    return makeError(ErrorCode::NotFound, "Ticket not found.");
+  }
+
   try {
     const auto ticket = tickets_.findById(ticketId);
     // FR-07: a missing ticket and a hidden ticket give the same answer.
@@ -25,6 +29,9 @@ Result<domain::Ticket> TicketService::assign(const Session& session, long long t
     }
 
     // BR-04, BR-19: the assignee must be an existing, active Support Agent.
+    if (agentId <= 0) {
+      return makeError(ErrorCode::ValidationFailed, "Choose an active support agent.");
+    }
     const auto agent = users_.findById(agentId);
     if (!agent || agent->role != domain::Role::SupportAgent || !agent->active) {
       return makeError(ErrorCode::ValidationFailed, "Choose an active support agent.");

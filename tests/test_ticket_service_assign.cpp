@@ -63,7 +63,8 @@ HELLHA_TEST(reassign_writes_old_and_new_agent) {
   f.service.assign(f.admin, f.id, 2);
   const auto r = f.service.assign(f.admin, f.id, 3);
 
-  HELLHA_ASSERT(r.ok() && r.value().assigneeId == 3);
+  HELLHA_ASSERT(r.ok() && r.value().assigneeId == 3 && r.value().assigneeName == std::string("B"));
+  HELLHA_ASSERT(r.value().status == S::Open);
   const auto log = f.history.listForTicket(f.id);
   HELLHA_ASSERT(log.size() == 3 && log[2].event == HistoryEvent::Reassigned);
   HELLHA_ASSERT(log[2].oldValue == std::string("a@example.com"));
@@ -79,6 +80,7 @@ HELLHA_TEST(assign_is_admin_only) {
   HELLHA_ASSERT(byAgent.error().code == ErrorCode::PermissionDenied);
   HELLHA_ASSERT(byEmployee.error().code == ErrorCode::PermissionDenied);
   HELLHA_ASSERT(f.service.assign(Session{}, f.id, 3).error().code == ErrorCode::NotAuthenticated);
+  HELLHA_ASSERT(f.tickets.findById(f.id)->assigneeId == 2);
   HELLHA_ASSERT(f.history.listForTicket(f.id).size() == 2);
 }
 
@@ -90,34 +92,60 @@ HELLHA_TEST(assign_rejects_resolved_and_closed_tickets) {
   HELLHA_ASSERT(f.service.assign(f.admin, f.id, 3).error().code == ErrorCode::InvalidState);
   f.tickets.updateStatus(f.id, S::Closed, f.clock.nowUtc());
   HELLHA_ASSERT(f.service.assign(f.admin, f.id, 3).error().code == ErrorCode::InvalidState);
+  HELLHA_ASSERT(f.history.listForTicket(f.id).size() == 2);
 
   f.tickets.updateStatus(f.id, S::InProgress, f.clock.nowUtc());
-  HELLHA_ASSERT(f.service.assign(f.admin, f.id, 3).ok());
+  const auto inProgress = f.service.assign(f.admin, f.id, 3);
+  HELLHA_ASSERT(inProgress.ok() && inProgress.value().assigneeId == 3);
+  HELLHA_ASSERT(inProgress.value().status == S::InProgress);
+  HELLHA_ASSERT(f.history.listForTicket(f.id).size() == 3);
 }
 
-// TC-07 (BR-04, BR-19): inactive agent, non-agent, unknown user, same agent again.
+// TC-07 (BR-04, BR-19): inactive agent, non-agent, unknown/invalid user ID, same agent again.
 HELLHA_TEST(assign_rejects_invalid_assignees) {
   Fixture f;
+  HELLHA_ASSERT(f.service.assign(f.admin, f.id, 0).error().code == ErrorCode::ValidationFailed);
+  HELLHA_ASSERT(f.service.assign(f.admin, f.id, -1).error().code == ErrorCode::ValidationFailed);
   HELLHA_ASSERT(f.service.assign(f.admin, f.id, 5).error().code == ErrorCode::ValidationFailed);
   HELLHA_ASSERT(f.service.assign(f.admin, f.id, 1).error().code == ErrorCode::ValidationFailed);
   HELLHA_ASSERT(f.service.assign(f.admin, f.id, 4).error().code == ErrorCode::ValidationFailed);
   HELLHA_ASSERT(f.service.assign(f.admin, f.id, 99).error().code == ErrorCode::ValidationFailed);
   HELLHA_ASSERT(f.service.assign(f.admin, f.id, 2).ok());
   HELLHA_ASSERT(f.service.assign(f.admin, f.id, 2).error().code == ErrorCode::ValidationFailed);
+  HELLHA_ASSERT(f.tickets.findById(f.id)->assigneeId == 2);
   HELLHA_ASSERT(f.history.listForTicket(f.id).size() == 2);
 }
 
 HELLHA_TEST(assign_missing_ticket_is_not_found) {
   Fixture f;
+  HELLHA_ASSERT(f.service.assign(f.admin, 0, 2).error().code == ErrorCode::NotFound);
+  HELLHA_ASSERT(f.service.assign(f.admin, -1, 2).error().code == ErrorCode::NotFound);
   HELLHA_ASSERT(f.service.assign(f.admin, 999, 2).error().code == ErrorCode::NotFound);
 }
 
 // BR-14: if the history row cannot be written, the assignment is not saved either.
 HELLHA_TEST(assign_rolls_back_when_history_write_fails) {
   Fixture f;
+  const std::string createdAt = f.tickets.findById(f.id)->updatedAt;
+  f.clock.set("2027-01-02T10:00:00Z");
   f.database.exec("DROP TABLE ticket_history;");
 
   const auto r = f.service.assign(f.admin, f.id, 2);
   HELLHA_ASSERT(!r.ok() && r.error().code == ErrorCode::Internal);
-  HELLHA_ASSERT(!f.tickets.findById(f.id)->assigneeId);
+  const auto ticket = f.tickets.findById(f.id);
+  HELLHA_ASSERT(ticket && !ticket->assigneeId && ticket->updatedAt == createdAt);
+}
+
+// BR-14: if history write fails during reassignment, the previous assignee and timestamp stay.
+HELLHA_TEST(reassign_rolls_back_when_history_write_fails) {
+  Fixture f;
+  HELLHA_ASSERT(f.service.assign(f.admin, f.id, 2).ok());
+  const std::string assignedAt = f.tickets.findById(f.id)->updatedAt;
+  f.clock.set("2027-01-02T10:00:00Z");
+  f.database.exec("DROP TABLE ticket_history;");
+
+  const auto r = f.service.assign(f.admin, f.id, 3);
+  HELLHA_ASSERT(!r.ok() && r.error().code == ErrorCode::Internal);
+  const auto ticket = f.tickets.findById(f.id);
+  HELLHA_ASSERT(ticket && ticket->assigneeId == 2 && ticket->updatedAt == assignedAt);
 }
