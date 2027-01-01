@@ -166,3 +166,13 @@ HELLHA_TEST(reactivate_brings_back_a_deactivated_account) {
   // Screens shown: table, table.
   HELLHA_ASSERT(f.ui.bannersSeen[1] && f.ui.bannersSeen[1]->tone == Tone::Success);
 }
+
+// Enter does nothing (no detail screen), but the cursor stays on the row.
+HELLHA_TEST(enter_on_a_row_keeps_the_cursor_there) {
+  Fixture f;
+  f.ui.tableAnswers.push_back({TableResult::Kind::Open, 4, 0});  // Reham
+  showUserList(f.ui, *f.app, f.session);
+
+  HELLHA_ASSERT(f.ui.tablesShown.size() == 2);
+  HELLHA_ASSERT(f.ui.tablesShown[1].selected == 4);
+}

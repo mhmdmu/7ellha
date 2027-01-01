@@ -128,6 +128,7 @@ void showUserList(Toolkit& ui, app::AppContext& app, const Session& session) {
 
     const auto result = ui.table(table);
     if (result.kind == TableResult::Kind::Back) return;
+    if (result.row >= 0) selected = result.row;           // keep the cursor where the admin left it
     if (result.kind != TableResult::Kind::Key) continue;  // Enter: the design has no detail screen
 
     if (result.key == 'n') {
@@ -136,7 +137,6 @@ void showUserList(Toolkit& ui, app::AppContext& app, const Session& session) {
     }
 
     if (result.row < 0 || result.row >= static_cast<int>(all.size())) continue;
-    selected = result.row;
     const auto& user = all[static_cast<std::size_t>(result.row)];
     if (result.key == 'd') deactivateAccount(ui, app, session, user);
     if (result.key == 'r') reactivateAccount(ui, app, session, user);
