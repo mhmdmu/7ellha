@@ -5,6 +5,7 @@
 
 #include "hellha/domain/Enums.hpp"
 #include "hellha/ui/TicketScreens.hpp"
+#include "hellha/ui/UserScreens.hpp"
 
 namespace hellha::ui {
 
@@ -23,6 +24,10 @@ std::function<void()> list(Toolkit& ui, app::AppContext& app, const Session& ses
 
 std::function<void()> find(Toolkit& ui, app::AppContext& app, const Session& session) {
   return [&ui, &app, &session] { findTicketById(ui, app, session); };
+}
+
+std::function<void()> manageUsers(Toolkit& ui, app::AppContext& app, const Session& session) {
+  return [&ui, &app, &session] { showUserList(ui, app, session); };
 }
 
 void employeeHome(Toolkit& ui, app::AppContext& app, const Session& session) {
@@ -60,7 +65,7 @@ void adminHome(Toolkit& ui, app::AppContext& app, const Session& session) {
       ui, "Administrator dashboard", "Counts refresh every time this screen is shown",
       {{"All tickets", "Assign, set priority, close", list(ui, app, session, View::Default)},
        {"Find ticket by ID", "e.g. HL-000012", find(ui, app, session)},
-       {"Manage users", "Create, deactivate, reactivate", notYet(ui, "Manage users")}},
+       {"Manage users", "Create, deactivate, reactivate", manageUsers(ui, app, session)}},
       [&ui, &app, &session] { return dashboardStats(ui, app, session); });
 }
 

@@ -113,21 +113,31 @@ HELLHA_TEST(nav_esc_and_log_out_return_to_login) {
   }
 }
 
-// NFR-01: an action returns to the same menu with the cursor on the chosen item and feedback shown
-HELLHA_TEST(nav_unbuilt_item_flashes_info_and_returns_to_same_item) {
+// US-02: "Manage users" opens the users table (SCR-17); Back returns to the same menu item.
+HELLHA_TEST(nav_manage_users_opens_the_users_table) {
   FakeToolkit ui;
   auto app = app::makeAppContext(":memory:");
   ui.formAnswers.push_back(creds("mohammad@hellha.local"));
-  ui.menuAnswers.push_back(2);  // Manage users (not built yet)
+  ui.menuAnswers.push_back(2);  // Manage users
   HELLHA_ASSERT(runApp(ui, *app) == 0);
 
+  HELLHA_ASSERT(ui.tablesShown.size() == 1);
+  HELLHA_ASSERT(ui.tablesShown[0].title == "Users");
   HELLHA_ASSERT(ui.menusShown.size() == 2);
-  HELLHA_ASSERT(ui.menusShown[0].selected == 0);
   HELLHA_ASSERT(ui.menusShown[1].selected == 2);
-  HELLHA_ASSERT(ui.menusShown[1].title == "Administrator dashboard");
-  const auto& banner = ui.bannersSeen[2];
-  HELLHA_ASSERT(banner && banner->tone == Tone::Info);
-  HELLHA_ASSERT(banner->text.find("Manage users") != std::string::npos);
+}
+
+// NFR-01: an action returns to the same menu with the cursor on the chosen item and feedback shown
+HELLHA_TEST(nav_home_menu_returns_to_same_item_and_shows_feedback) {
+  FakeToolkit ui;
+  ui.menuAnswers.push_back(1);  // "Second"
+  runHomeMenu(ui, "Test home", "",
+              {{"First", "", [] {}}, {"Second", "", [&] { ui.flash(Tone::Info, "Done."); }}});
+
+  HELLHA_ASSERT(ui.menusShown.size() == 2);
+  HELLHA_ASSERT(ui.menusShown[1].selected == 1);
+  HELLHA_ASSERT(ui.bannersSeen[1] && ui.bannersSeen[1]->tone == Tone::Info);
+  HELLHA_ASSERT(ui.bannersSeen[1]->text == "Done.");
 }
 
 // NFR-01: every home is built by the same helper, so "Log out" is always the last item
