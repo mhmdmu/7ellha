@@ -117,19 +117,21 @@ void showUserList(Toolkit& ui, app::AppContext& app, const Session& session) {
     TableSpec table;
     table.title = "Users";
     table.subtitle = std::to_string(all.size()) + " accounts";
-    table.columns = {{"Email", 0}, {"Role", 15}, {"Account", 12}, {"Created (UTC)", 22}};
+    table.columns = {
+        {"Name", 16}, {"Email", 0}, {"Role", 15}, {"Account", 12}, {"Created (UTC)", 22}};
     for (const auto& user : all) {
-      table.rows.push_back({user.email, domain::displayName(user.role), accountCell(user.active),
-                            displayTime(user.createdAt)});
+      table.rows.push_back({user.name, user.email, domain::displayName(user.role),
+                            accountCell(user.active), displayTime(user.createdAt)});
     }
     table.hotkeys = {{'n', "New user"}, {'d', "Deactivate"}, {'r', "Reactivate"}};
     table.emptyMessage = "There are no accounts.";
+    table.openable = false;  // the design has no user detail screen
     table.selected = std::max(0, std::min(selected, static_cast<int>(table.rows.size()) - 1));
 
     const auto result = ui.table(table);
     if (result.kind == TableResult::Kind::Back) return;
     if (result.row >= 0) selected = result.row;           // keep the cursor where the admin left it
-    if (result.kind != TableResult::Kind::Key) continue;  // Enter: the design has no detail screen
+    if (result.kind != TableResult::Kind::Key) continue;  // not openable, so no Open comes back
 
     if (result.key == 'n') {
       if (createUserScreen(ui, app, session)) selected = static_cast<int>(all.size());  // new row

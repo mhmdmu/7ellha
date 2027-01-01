@@ -437,7 +437,8 @@ TableResult FtxuiToolkit::table(const TableSpec& spec) {
       }
       body.push_back(vbox(std::move(rows)) | vscroll_indicator | yframe | flex);
     }
-    std::vector<Hint> hints{{"↑↓", "Move"}, {"Enter", "Open"}};
+    std::vector<Hint> hints{{"↑↓", "Move"}};
+    if (spec.openable) hints.push_back({"Enter", "Open"});
     for (const auto& h : spec.hotkeys) hints.push_back({std::string(1, h.key), h.label});
     hints.push_back({"Esc", "Back"});
     return frame(sess, banner, spec.title, spec.subtitle, vbox(std::move(body)), hints,
@@ -476,7 +477,7 @@ TableResult FtxuiToolkit::table(const TableSpec& spec) {
       sel = std::max(0, n - 1);
       return true;
     }
-    if (e == Event::Return && n > 0) {
+    if (e == Event::Return && n > 0 && spec.openable) {
       finish(TableResult::Kind::Open);
       return true;
     }
