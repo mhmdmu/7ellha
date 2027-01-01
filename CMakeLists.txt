@@ -37,6 +37,11 @@ else()
   set(HELLHA_WARNINGS -Wall -Wextra)
 endif()
 
+# Embed database/schema.sql in the program, so the app does not need the file at run time.
+file(READ ${CMAKE_SOURCE_DIR}/database/schema.sql HELLHA_SCHEMA_SQL)
+configure_file(cmake/schema_sql.hpp.in ${CMAKE_BINARY_DIR}/generated/hellha/db/schema_sql.hpp @ONLY)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/database/schema.sql)
+
 # Core: domain, services, repositories, persistence (UI-independent). Add new .cpp files here.
 add_library(hellha_core STATIC
   src/db/Database.cpp
@@ -59,7 +64,7 @@ add_library(hellha_core STATIC
   src/service/TicketService_status.cpp
   src/service/TicketService_search.cpp
 )
-target_include_directories(hellha_core PUBLIC include)
+target_include_directories(hellha_core PUBLIC include ${CMAKE_BINARY_DIR}/generated)
 target_link_libraries(hellha_core PUBLIC sqlite3)
 target_compile_options(hellha_core PRIVATE ${HELLHA_WARNINGS})
 target_compile_definitions(hellha_core PUBLIC HELLHA_SCHEMA_PATH="${CMAKE_SOURCE_DIR}/database/schema.sql")

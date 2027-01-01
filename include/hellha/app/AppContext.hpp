@@ -34,7 +34,8 @@ using LoginFn =
 using LogoutFn = std::function<void(Session&)>;
 
 struct AppContext {
-  // dbPath may be ":memory:" (tests). Opens the database and applies database/schema.sql.
+  // dbPath may be ":memory:" (tests). Opens the database and applies the embedded
+  // database/schema.sql.
   explicit AppContext(const std::string& dbPath);
   AppContext(const AppContext&) = delete;
   AppContext& operator=(const AppContext&) = delete;
