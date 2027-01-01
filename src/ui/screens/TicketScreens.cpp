@@ -94,6 +94,64 @@ DetailSpec detailFor(const domain::Ticket& t, Role role) {
   return d;
 }
 
+// SCR-11: pick an active Support Agent (BR-04). The status does not change (BR-05). Esc cancels.
+void assignTicket(Toolkit& ui, app::AppContext& app, const Session& session,
+                  const domain::Ticket& t) {
+  const auto agents = app.userService.listAgentWorkload(session);
+  if (!agents) {
+    ui.flash(Tone::Error, agents.error().message);
+    return;
+  }
+  if (agents.value().empty()) {
+    ui.flash(Tone::Info, "There are no active support agents.");
+    return;
+  }
+
+  // The current assignee is shown but cannot be picked again; the cursor starts on the first
+  // agent that can.
+  MenuSpec menu;
+  menu.title = "Assign " + domain::formatTicketId(t.id);
+  menu.subtitle = t.title;
+  menu.selected = -1;
+  for (const auto& w : agents.value()) {
+    const bool current = t.assigneeId && *t.assigneeId == w.agent.id;
+    std::string hint = std::to_string(w.activeTickets) + " open tickets";
+    if (current) hint += " (current)";
+    if (!current && menu.selected < 0) menu.selected = static_cast<int>(menu.items.size());
+    menu.items.push_back({w.agent.name + " <" + w.agent.email + ">", hint, !current});
+  }
+  if (menu.selected < 0) {
+    ui.flash(Tone::Info, "There is no other active support agent.");
+    return;
+  }
+
+  const auto choice = ui.menu(menu);
+  if (!choice) return;
+  const auto& agent = agents.value()[static_cast<std::size_t>(*choice)].agent;
+  const auto assigned = app.ticketService.assign(session, t.id, agent.id);
+  if (assigned) {
+    ui.flash(Tone::Success, "Assigned to " + agent.name + ".");
+  } else {
+    ui.flash(Tone::Error, assigned.error().message);
+  }
+}
+
+// BR-06, BR-07: asks first, because a status change cannot be undone.
+void changeStatus(Toolkit& ui, app::AppContext& app, const Session& session, long long ticketId,
+                  TicketStatus next, const std::string& label) {
+  ConfirmSpec confirm;
+  confirm.title = label;
+  confirm.message = "This cannot be undone. Continue?";
+  if (!ui.confirm(confirm)) return;
+
+  const auto changed = app.ticketService.changeStatus(session, ticketId, next);
+  if (changed) {
+    ui.flash(Tone::Success, std::string("Status changed to ") + domain::displayName(next) + ".");
+  } else {
+    ui.flash(Tone::Error, changed.error().message);
+  }
+}
+
 }  // namespace
 
 void showTicketDetail(Toolkit& ui, app::AppContext& app, const Session& session,
@@ -105,8 +163,10 @@ void showTicketDetail(Toolkit& ui, app::AppContext& app, const Session& session,
       ui.flash(Tone::Error, !actor ? actor.error().message : ticket.error().message);
       return;
     }
+    const Actor& a = actor.value();
+    const domain::Ticket& t = ticket.value();
 
-    DetailSpec d = detailFor(ticket.value(), actor.value().role);
+    DetailSpec d = detailFor(t, a.role);
     if (const auto comments = app.commentService.list(session, ticketId)) {
       d.sections.push_back(commentSection(comments.value()));
     }
@@ -114,29 +174,25 @@ void showTicketDetail(Toolkit& ui, app::AppContext& app, const Session& session,
       d.sections.push_back(historySection(history.value()));
     }
 
+    // Only the actions the service would allow (SCR-10); the service still re-checks.
     std::optional<TicketStatus> next;
     for (const auto status : domain::kAllStatuses) {
-      if (service::policy::canChangeStatus(actor.value(), ticket.value(), status)) next = status;
+      if (service::policy::canChangeStatus(a, t, status)) next = status;
     }
-    std::string label;
-    if (next) {
-      label = std::string("Mark ") + domain::displayName(*next);
-      d.hotkeys = {{'s', label}};
+    const std::string statusLabel = next ? std::string("Mark ") + domain::displayName(*next) : "";
+    if (service::policy::canAssign(a, t)) {
+      d.hotkeys.push_back({'a', t.assigneeId ? "Reassign" : "Assign"});
     }
+    if (next) d.hotkeys.push_back({'s', statusLabel});
 
     const auto result = ui.detail(d);
-    if (result.kind != DetailResult::Kind::Key || result.key != 's' || !next) return;
-
-    ConfirmSpec confirm;
-    confirm.title = label;
-    confirm.message = "This cannot be undone. Continue?";
-    if (!ui.confirm(confirm)) continue;
-
-    const auto changed = app.ticketService.changeStatus(session, ticketId, *next);
-    if (changed) {
-      ui.flash(Tone::Success, std::string("Status changed to ") + domain::displayName(*next) + ".");
+    if (result.kind != DetailResult::Kind::Key) return;
+    if (result.key == 'a' && service::policy::canAssign(a, t)) {
+      assignTicket(ui, app, session, t);
+    } else if (result.key == 's' && next) {
+      changeStatus(ui, app, session, ticketId, *next, statusLabel);
     } else {
-      ui.flash(Tone::Error, changed.error().message);
+      return;
     }
   }
 }
