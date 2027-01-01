@@ -1,6 +1,7 @@
 // Platform smoke tests: SQLite wiring, schema, foreign keys, transaction rollback (NFR-04, BR-14).
 #include "TestFramework.hpp"
 #include "hellha/db/Database.hpp"
+#include "hellha/db/schema_sql.hpp"
 
 using hellha::db::Database;
 using hellha::db::DbError;
@@ -58,4 +59,14 @@ HELLHA_TEST(transaction_commits_on_success) {
   db.apply_schema_file(HELLHA_SCHEMA_PATH);
   db.transaction([&] { db.exec(kInsertUser); });
   HELLHA_ASSERT(db.scalar_int("SELECT count(*) FROM users;") == 1);
+}
+
+// HLH-16: the schema built into the program creates the tables without reading any file.
+HELLHA_TEST(embedded_schema_creates_the_tables) {
+  hellha::db::Database database(":memory:");
+  database.exec(hellha::db::kSchemaSql);
+
+  HELLHA_ASSERT(
+      database.scalar_int("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN "
+                          "('users', 'tickets', 'comments', 'ticket_history');") == 4);
 }

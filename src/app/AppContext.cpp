@@ -8,6 +8,7 @@
 #include "hellha/db/SqliteTicketRepository.hpp"
 #include "hellha/db/SqliteTransactionRunner.hpp"
 #include "hellha/db/SqliteUserRepository.hpp"
+#include "hellha/db/schema_sql.hpp"
 
 namespace hellha::app {
 
@@ -27,7 +28,7 @@ AppContext::AppContext(const std::string& dbPath)
       commentService(*tickets, *comments, *clock),
       historyService(*tickets, *history),
       dashboardService(*tickets) {
-  db.apply_schema_file(HELLHA_SCHEMA_PATH);
+  db.exec(db::kSchemaSql);
   if (users->listAll().empty()) seedDemoData(*users, *tickets, *history, *tx, *hasher);  // BR-21
   // Becomes: login = [this](Session& s, const std::string& e, const std::string& p) {
   //   return auth.login(s, e, p); };   logout = [this](Session& s) { auth.logout(s); };
