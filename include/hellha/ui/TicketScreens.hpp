@@ -14,8 +14,8 @@ namespace hellha::ui {
 void showTicketList(Toolkit& ui, app::AppContext& app, const Session& session,
                     service::TicketListView view);
 
-// Fields, description, comments and history. Offers 's' only when the policy allows a status
-// change; the service re-checks.
+// Fields, description, comments and history. Offers 'a' Assign, 'c' Comment and 's' status change
+// only when the policy allows them; the service re-checks.
 void showTicketDetail(Toolkit& ui, app::AppContext& app, const Session& session,
                       long long ticketId);
 

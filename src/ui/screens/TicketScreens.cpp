@@ -183,12 +183,15 @@ void showTicketDetail(Toolkit& ui, app::AppContext& app, const Session& session,
     if (service::policy::canAssign(a, t)) {
       d.hotkeys.push_back({'a', t.assigneeId ? "Reassign" : "Assign"});
     }
+    if (service::policy::canComment(a, t)) d.hotkeys.push_back({'c', "Comment"});
     if (next) d.hotkeys.push_back({'s', statusLabel});
 
     const auto result = ui.detail(d);
     if (result.kind != DetailResult::Kind::Key) return;
     if (result.key == 'a' && service::policy::canAssign(a, t)) {
       assignTicket(ui, app, session, t);
+    } else if (result.key == 'c' && service::policy::canComment(a, t)) {
+      addCommentScreen(ui, app.commentService, session, ticketId);  // US-10
     } else if (result.key == 's' && next) {
       changeStatus(ui, app, session, ticketId, *next, statusLabel);
     } else {

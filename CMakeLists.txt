@@ -144,6 +144,7 @@ add_executable(hellha_service_tests
   tests/test_perf_nfr02.cpp
   tests/test_seed_data.cpp
   tests/test_comment_service.cpp
+  tests/test_comment_screen.cpp
   tests/test_history_service.cpp
   tests/test_dashboard.cpp
 )
