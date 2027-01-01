@@ -134,6 +134,7 @@ add_executable(hellha_service_tests
   tests/test_ticket_service_assign.cpp
   tests/test_ticket_service_view.cpp
   tests/test_ticket_screens.cpp
+  tests/test_assign_screen.cpp
   tests/test_user_screens.cpp
   tests/test_ticket_service_status.cpp
   tests/test_ticket_search.cpp

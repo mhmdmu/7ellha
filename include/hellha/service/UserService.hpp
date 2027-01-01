@@ -21,6 +21,13 @@ struct NewUserRequest {
   std::string password;  // plaintext, min 8 characters (BR-18); hashed here, never stored
 };
 
+// One row of the assignment picker (SCR-11): an active agent and how many Open or In Progress
+// tickets they have now.
+struct AgentWorkload {
+  domain::User agent;
+  int activeTickets = 0;
+};
+
 class UserService {
  public:
   UserService(repo::IUserRepository& users, repo::ITicketRepository& tickets,
@@ -40,6 +47,9 @@ class UserService {
 
   // The assignment screen's picker: active Support Agents only (BR-04, US-06).
   Result<std::vector<domain::User>> listActiveAgents(const Session& session);
+
+  // Same agents as listActiveAgents, each with its Open + In Progress ticket count.
+  Result<std::vector<AgentWorkload>> listAgentWorkload(const Session& session);
 
   // BR-15: an admin cannot deactivate themselves. BR-16: an agent with Open/In Progress tickets
   // cannot be deactivated (Conflict). BR-20: employees can always be deactivated.

@@ -114,6 +114,20 @@ Result<std::vector<domain::User>> UserService::listActiveAgents(const Session& s
   }
 }
 
+// SCR-11: the assignment picker shows each agent's current workload.
+Result<std::vector<AgentWorkload>> UserService::listAgentWorkload(const Session& session) {
+  auto agents = listActiveAgents(session);
+  if (!agents.ok()) return agents.error();
+  try {
+    std::vector<AgentWorkload> out;
+    for (const auto& agent : agents.value())
+      out.push_back({agent, tickets_.countActiveAssignedTo(agent.id)});
+    return out;
+  } catch (const StorageError&) {
+    return internalError();
+  }
+}
+
 Result<domain::User> UserService::deactivate(const Session& session, long long userId) {
   auto actor = requireAdmin(session);
   if (!actor.ok()) return actor.error();
