@@ -76,6 +76,7 @@ add_library(hellha_screens STATIC
   src/ui/screens/Comments.cpp
   src/ui/screens/History.cpp
   src/ui/screens/TicketScreens.cpp
+  src/ui/screens/UserScreens.cpp
 )
 target_link_libraries(hellha_screens PUBLIC hellha_core hellha_ui_api)
 target_compile_options(hellha_screens PRIVATE ${HELLHA_WARNINGS})
@@ -128,6 +129,7 @@ add_executable(hellha_service_tests
   tests/test_ticket_service_assign.cpp
   tests/test_ticket_service_view.cpp
   tests/test_ticket_screens.cpp
+  tests/test_user_screens.cpp
   tests/test_ticket_service_status.cpp
   tests/test_ticket_search.cpp
   src/ui/console/ConsoleToolkit.cpp
